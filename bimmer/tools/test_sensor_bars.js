@@ -24,7 +24,7 @@ const THEMES = ['sport', 'm', 'mblade', 'navi'];
 check('le réglage "viewSel" existe, vide par défaut, avec les vues ; le fond bleu est au plus fort', () => {
     const s = app.settings.find((x) => x.key === 'viewSel');
     assert(s && s.type === 'choice' && s.default === 'none', 'viewSel');
-    assert.deepStrictEqual(s.options.map((o) => o[0]), ['none', 'gauges', 'tyres', 'drive', 'electric']);
+    assert.deepStrictEqual(s.options.map((o) => o[0]), ['none', 'gauges', 'tyres', 'drive', 'electric', 'conso']);
     assert(s.options.every((o) => o[1] && /[a-zé]/.test(o[1])), 'étiquettes en français');
     assert(!app.settings.some((x) => x.key === 'tempBars'), 'l\'ancien réglage permanent est parti');
     const t = app.settings.find((x) => x.key === 'sportTint');
@@ -40,12 +40,12 @@ THEMES.forEach((name) => {
     check(name + ' : des widgets "xb_", chacun dans sa vue (jauges, pneus ou conduite), rien de permanent, ids uniques', () => {
         assert(xb.length >= (name === 'm' ? 6 : 14), 'trop peu de widgets xb_ : ' + xb.length);
         // (M Blade : le fond, la jauge d'essence à droite et la limitation sous le panneau des vues valent pour toutes les vues, carte fermée : "!mapUp&!viewSel=none")
-        xb.forEach((w) => assert(/^viewSel=(gauges|tyres|electric|drive&!?driveSport)(&!?mapUp)?$/.test(w.toggle) || (name === 'mblade' && /^(!mapUp&!viewSel=none|(!?mapUp)&!viewSel=none&!viewSel=gauges)$/.test(w.toggle))
+        xb.forEach((w) => assert(/^viewSel=(gauges|tyres|electric|conso|drive&!?driveSport)(&!?mapUp)?$/.test(w.toggle) || (name === 'mblade' && /^(!mapUp&!viewSel=none|(!?mapUp)&!viewSel=none&!viewSel=gauges)$/.test(w.toggle))
             // (M, 19 nov. 2026 : le fond sans la petite voiture des pneus, pour toutes les vues ; la vue Conduite y est le G-mètre, en Sport ou non)
             || (name === 'm' && (w.toggle === '!viewSel=none' || w.toggle === 'viewSel=drive')), w.id + ' : bascule ' + w.toggle));
         assert(xb.some((w) => /^viewSel=gauges/.test(w.toggle)), 'pas de vue jauges');
         assert.strictEqual(xb.some((w) => /^viewSel=tyres/.test(w.toggle)), name !== 'm', 'les pneus : M a déjà son bloc, les autres ont une vue');
-        assert.deepStrictEqual(HudApp.viewsOf(L.widgets), name === 'm' ? ['gauges', 'drive', 'electric'] : ['gauges', 'tyres', 'drive', 'electric'], 'les vues du thème (M montre ses pneus sans vue, à la même place)');
+        assert.deepStrictEqual(HudApp.viewsOf(L.widgets), name === 'm' ? ['gauges', 'drive', 'electric', 'conso'] : ['gauges', 'tyres', 'drive', 'electric', 'conso'], 'les vues du thème (M montre ses pneus sans vue, à la même place)');
         if (name !== 'sport') assert(xb.some((w) => w.toggle === 'viewSel=gauges' || w.toggle === 'viewSel=gauges&mapUp'), 'au moins une barre reste carte ouverte');
         const ids = L.widgets.map((w) => w.id);
         assert.strictEqual(new Set(ids).size, ids.length, 'identifiant en double');

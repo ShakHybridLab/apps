@@ -1952,6 +1952,249 @@
       "conn": 3
     },
     {
+      "id": "xb_k_cons_name",
+      "type": "text",
+      "z": 5,
+      "x": 246,
+      "y": 198,
+      "w": 240,
+      "h": 20,
+      "text": "Litres aux 100 km",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_cons",
+      "type": "text",
+      "z": 5,
+      "x": 384,
+      "y": 222,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcCons}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_cons_unit",
+      "type": "text",
+      "z": 5,
+      "x": 470,
+      "y": 216,
+      "w": 44,
+      "h": 32,
+      "text": "",
+      "font": "m_tiny",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_celec_name",
+      "type": "text",
+      "z": 5,
+      "x": 246,
+      "y": 256,
+      "w": 240,
+      "h": 20,
+      "text": "kWh aux 100 km",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_celec",
+      "type": "text",
+      "z": 5,
+      "x": 384,
+      "y": 280,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcElec}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_celec_unit",
+      "type": "text",
+      "z": 5,
+      "x": 470,
+      "y": 274,
+      "w": 44,
+      "h": 32,
+      "text": "",
+      "font": "m_tiny",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_aspd_name",
+      "type": "text",
+      "z": 5,
+      "x": 246,
+      "y": 314,
+      "w": 240,
+      "h": 20,
+      "text": "Moyenne en {{u:speedLc}}",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_aspd",
+      "type": "text",
+      "z": 5,
+      "x": 384,
+      "y": 338,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcSpeed}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_aspd_unit",
+      "type": "text",
+      "z": 5,
+      "x": 470,
+      "y": 332,
+      "w": 44,
+      "h": 32,
+      "text": "",
+      "font": "m_tiny",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_dist_name",
+      "type": "text",
+      "z": 5,
+      "x": 246,
+      "y": 372,
+      "w": 240,
+      "h": 20,
+      "text": "Trajet {{bcTime}}",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_dist",
+      "type": "text",
+      "z": 5,
+      "x": 384,
+      "y": 396,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcKm}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_k_dist_unit",
+      "type": "text",
+      "z": 5,
+      "x": 470,
+      "y": 390,
+      "w": 44,
+      "h": 32,
+      "text": "{{u:distLc}}",
+      "font": "m_tiny",
+      "color": "dim",
+      "align": "left",
+      "toggle": "viewSel=conso",
+      "sheet": "s6",
+      "conn": 1
+    },
+    {
+      "id": "xb_card_k",
+      "type": "mblades",
+      "class": "content",
+      "z": 2,
+      "x": 236,
+      "y": 210,
+      "w": 160,
+      "h": 210,
+      "bar": [
+        250,
+        380
+      ],
+      "rows": [
+        {
+          "y": 233,
+          "signal": "bcCons",
+          "min": 0,
+          "max": 12,
+          "red": 2,
+          "tone": "blue"
+        },
+        {
+          "y": 291,
+          "signal": "bcElec",
+          "min": 0,
+          "max": 40,
+          "red": 2,
+          "tone": "green"
+        },
+        {
+          "y": 349,
+          "signal": "bcSpeed",
+          "min": 0,
+          "max": 120,
+          "red": 2,
+          "tone": "blue"
+        },
+        {
+          "y": 407,
+          "signal": "bcKm",
+          "min": 0,
+          "max": 800,
+          "red": 2,
+          "tone": "blue"
+        }
+      ],
+      "lean": 0.55,
+      "toggle": "viewSel=conso",
+      "conn": 3
+    },
+    {
       "id": "xb_dgg",
       "type": "gmeter",
       "class": "content",
@@ -2043,8 +2286,7 @@
         255
       ],
       "toggle": "danger",
-      "sheet": "s5",
-      "conn": 2
+      "sheet": "s3"
     },
     {
       "id": "al_title",
@@ -2064,8 +2306,7 @@
       ],
       "align": "left",
       "toggle": "danger",
-      "sheet": "s5",
-      "conn": 2
+      "sheet": "s3"
     },
     {
       "id": "al_dist",
@@ -2080,8 +2321,7 @@
       "color": "fg",
       "align": "right",
       "toggle": "dangerAhead",
-      "sheet": "s5",
-      "conn": 2
+      "sheet": "s3"
     },
     {
       "id": "al_unit",
@@ -2096,8 +2336,7 @@
       "color": "dim",
       "align": "left",
       "toggle": "dangerAhead",
-      "sheet": "s5",
-      "conn": 2
+      "sheet": "s3"
     },
     {
       "id": "al_in",
@@ -2112,8 +2351,7 @@
       "color": "fg",
       "align": "left",
       "toggle": "dangerInside",
-      "sheet": "s5",
-      "conn": 2
+      "sheet": "s3"
     },
     {
       "id": "al_limit",
@@ -2128,8 +2366,7 @@
       "color": "fg",
       "align": "center",
       "toggle": "dangerLimit",
-      "sheet": "s5",
-      "conn": 2
+      "sheet": "s3"
     }
   ]
 }

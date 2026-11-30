@@ -123,7 +123,7 @@ def _m(d):
     b.pop('toggle', None)
     b['alt'] = {'when': '!viewSel=none', 'set': {'tyres': [b['tyres'][0], b['tyres'][1], 0]}}
     S_T, C_T = _sheet(d, 'tp_FL')
-    for vname, vp, ROWS, NAMES in (('gauges', 'g_', CARD_ROWS, GAUGE_NAMES), ('electric', 'e_', ELEC_ROWS, ELEC_NAMES)):
+    for vname, vp, ROWS, NAMES in (('gauges', 'g_', CARD_ROWS, GAUGE_NAMES), ('electric', 'e_', ELEC_ROWS, ELEC_NAMES), ('conso', 'k_', CONSO_ROWS, CONSO_NAMES)):
         tg = 'viewSel=%s' % vname
         rows = []
         for r, (k, ic, sig, mn, mx, tok, unit, red, tone) in enumerate(ROWS):
@@ -133,7 +133,7 @@ def _m(d):
                     text('xb_' + vp + '%s' % k, MB['xv'] - 82, T + 14, 82, 21, tok, 'r_val', 'fg', 'right', S_T, C_T, toggle=tg, **tb),
                     text('xb_' + vp + '%s_unit' % k, MB['xu'], T + 8, 44, 32, unit, 'm_tiny', 'dim', 'left', S_T, C_T, toggle=tg)]
             rows.append({'y': T + 25, 'signal': sig, 'min': mn, 'max': mx, 'red': red if red else 2, 'tone': tone})
-        new.append({'id': 'xb_card_g' if vname == 'gauges' else 'xb_card_e', 'type': 'mblades', 'class': 'content', 'z': 2, 'x': 236, 'y': 210, 'w': 160, 'h': 210, 'bar': [MB['x0'], MB['x1']],
+        new.append({'id': 'xb_card_' + VCARD[vname], 'type': 'mblades', 'class': 'content', 'z': 2, 'x': 236, 'y': 210, 'w': 160, 'h': 210, 'bar': [MB['x0'], MB['x1']],
                     'rows': rows, 'lean': 0.55, 'toggle': tg, 'conn': 3})
     # the drive view: the G-meter where the tyres were, its two readings under it
     new += drive_g('xb_dg', 289, 196, 160, 284, 360, 170, S_T, C_T, 'viewSel=drive', stacked=True)       # (above the limit's ring, y 424)
@@ -233,6 +233,18 @@ ELEC_ROWS_MB = (('batt', 'battery', 'hvSoc', 0, 100, ('0', '50', '100'), '{{hvSo
                 ('erec', 'leaf', 'evRecup', 0, 60, ('0', '30', '60'), '{{evRecup}}', 'kW', None, 'green'))
 ELEC_ROWS = tuple((k, ic, sig, mn, mx, tok, unit, red, tone) for (k, ic, sig, mn, mx, _l, tok, unit, red, tone) in ELEC_ROWS_MB)
 ELEC_NAMES = {'batt': 'Charge de la batterie', 'erange': 'Autonomie électrique', 'epow': 'Puissance électrique', 'erec': "Récupération d'énergie"}
+# The trip view (29 Nov 2026, the owner: "oui, sur le thème BC"): BMW's own on-board computer since the last refuelling, read on his car with
+# ShakConso (docs/car_catalog_notes.md): the average consumptions (petrol and electricity), the average speed, the distance, and the duration in
+# the last row's name. Same rows as the other views, in each theme's drawing.
+VCARD = {'gauges': 'g', 'electric': 'e', 'conso': 'k'}      # the letter of a view's card (its own layer)
+CONSO_ROWS_MB = (('cons', 'fuel', 'bcCons', 0, 12, ('0', '6', '12'), '{{bcCons}}', '', None, 'blue'),
+                 ('celec', 'battBolt', 'bcElec', 0, 40, ('0', '20', '40'), '{{bcElec}}', '', None, 'green'),
+                 ('aspd', 'gauge', 'bcSpeed', 0, 120, ('0', '60', '120'), '{{bcSpeed}}', '', None, 'blue'),
+                 ('dist', 'stopwatch', 'bcKm', 0, 800, ('0', '400', '800'), '{{bcKm}}', '{{u:distLc}}', None, 'blue'))
+CONSO_ROWS = tuple((k, ic, sig, mn, mx, tok, unit, red, tone) for (k, ic, sig, mn, mx, _l, tok, unit, red, tone) in CONSO_ROWS_MB)
+# (the units are in the names: "kWh" and "km/h" are wider than the unit boxes of these cards, made for "bar", "km" and "kW")
+CONSO_NAMES = {'cons': 'Litres aux 100 km', 'celec': 'kWh aux 100 km', 'aspd': 'Moyenne en {{u:speedLc}}', 'dist': 'Trajet {{bcTime}}'}
+CONSO_NAMES2 = {'cons': ('Litres', 'aux 100 km'), 'celec': ('kWh', 'aux 100 km'), 'aspd': ('Moyenne', 'en {{u:speedLc}}'), 'dist': ('Trajet', '{{bcTime}}')}
 ELEC_NAMES2 = {'batt': ('Charge de', 'la batterie'), 'erange': ('Autonomie', 'électrique'), 'epow': ('Puissance', 'électrique'), 'erec': ('Récupération', "d'énergie")}
 
 
@@ -309,7 +321,7 @@ def _mblade_views(d, SA, SB, SL, SF):
             if num in by:
                 new.append(dict(by[num], id=nid.replace('_ring', '_num'), x=x, y=y + (sz - by[num]['h']) // 2 + 1, w=sz, toggle=V_ON, sheet=SL))
     # the engine view: four rows, each an icon, the scale over its bar (the max red where the bar's end is red), the unit, the value right of the bar
-    for vname, pfx, ROWS, NAMES in (('gauges', 'xb_vg_', GAUGE_ROWS, GAUGE_NAMES), ('electric', 'xb_ve_', ELEC_ROWS_MB, ELEC_NAMES)):
+    for vname, pfx, ROWS, NAMES in (('gauges', 'xb_vg_', GAUGE_ROWS, GAUGE_NAMES), ('electric', 'xb_ve_', ELEC_ROWS_MB, ELEC_NAMES), ('conso', 'xb_vk_', CONSO_ROWS_MB, CONSO_NAMES)):
       tg = 'viewSel=%s&!mapUp' % vname
       rows = []
       for r, (k, ic, sig, mn, mx, labels, tok, unit, red, tone) in enumerate(ROWS):
@@ -324,7 +336,7 @@ def _mblade_views(d, SA, SB, SL, SF):
                   text(pfx + '%s' % k, BAR[1] + 8, T + 22, 107, 29, tok, 'm_mid', 'fg', 'right', sh, 0, toggle=tg, **tb),
                   text(pfx + '%s_unit' % k, BAR[1] + 61, T + 52, 54, 32, unit, 'm_tiny', 'dim', 'right', sh, 0, toggle=tg)]
           rows.append({'y': T + 36, 'signal': sig, 'min': mn, 'max': mx, 'red': red if red else 2, 'tone': tone})
-      new.append(mpanel('xb_vpan_g' if vname == 'gauges' else 'xb_vpan_e', tg, rows))
+      new.append(mpanel('xb_vpan_' + VCARD[vname], tg, rows))
     # the tyres: the four corners round a tyre, the pressure big over the temperature, the units on top
     tt = 'viewSel=tyres&!mapUp'
     cxm = (TILES[0] + TILES[1]) // 2
@@ -436,7 +448,7 @@ def sport_views(pre, sheets, conn, cconn):
     new = []
     tg, tt = 'viewSel=gauges&!mapUp', 'viewSel=tyres&!mapUp'
     cy, R = SR['cy'], SR['R']
-    for vname, vp, ROWS, NAMES in (('gauges', 'g_', CARD_ROWS, SPORT_NAMES), ('electric', 'e_', ELEC_ROWS, ELEC_NAMES2)):
+    for vname, vp, ROWS, NAMES in (('gauges', 'g_', CARD_ROWS, SPORT_NAMES), ('electric', 'e_', ELEC_ROWS, ELEC_NAMES2), ('conso', 'k_', CONSO_ROWS, CONSO_NAMES2)):
         tg = 'viewSel=%s&!mapUp' % vname
         rows = []
         for r, (k, ic, sig, mn, mx, tok, unit, red, tone) in enumerate(ROWS):
@@ -448,7 +460,7 @@ def sport_views(pre, sheets, conn, cconn):
                     text(pre + vp + '%s_name' % k, cx - 66, cy + R + 13, 132, 20, n1, 'm_name_s', 'dim', 'center', sheets[0], conn, toggle=tg),
                     text(pre + vp + '%s_nameb' % k, cx - 66, cy + R + 33, 132, 20, n2, 'm_name_s', 'dim', 'center', sheets[0], conn, toggle=tg)]
             rows.append({'y': cy, 'signal': sig, 'min': mn, 'max': mx, 'red': red if red else 2, 'tone': tone})
-        new.append(sring(pre + ('card_g' if vname == 'gauges' else 'card_e'), tg, cconn, rows))
+        new.append(sring(pre + 'card_' + VCARD[vname], tg, cconn, rows))
     # the tyres: the car from above in a frame with cut corners, in the middle of the same place
     mx_ = SR['x'] + SR['w'] // 2
     TL = [mx_ - 116, mx_ + 116, 442, 538]             # (the frame: x 778..1142, right of the limit's rings)
@@ -587,7 +599,7 @@ def nline(id, tog, conn, rows=None, **kw):
 def navi_views(pre, sheets, conn, cconn):
     new = []
     tg, tt = 'viewSel=gauges&!mapUp', 'viewSel=tyres&!mapUp'
-    for vname, vp, ROWS, NAMES in (('gauges', 'g_', CARD_ROWS, GAUGE_NAMES), ('electric', 'e_', ELEC_ROWS, ELEC_NAMES)):
+    for vname, vp, ROWS, NAMES in (('gauges', 'g_', CARD_ROWS, GAUGE_NAMES), ('electric', 'e_', ELEC_ROWS, ELEC_NAMES), ('conso', 'k_', CONSO_ROWS, CONSO_NAMES)):
         tg = 'viewSel=%s&!mapUp' % vname
         rows = []
         for r, (k, ic, sig, mn, mx, tok, unit, red, tone) in enumerate(ROWS):
@@ -597,7 +609,7 @@ def navi_views(pre, sheets, conn, cconn):
                     text(pre + vp + '%s' % k, 1464, T - 6, 84, 21, tok, 'r_val', 'fg', 'right', sheets[0], conn, toggle=tg, **tb),
                     text(pre + vp + '%s_unit' % k, 1552, T - 12, 44, 32, unit, 'm_tiny', 'dim', 'left', sheets[0], conn, toggle=tg)]
             rows.append({'y': T + 24, 'signal': sig, 'min': mn, 'max': mx, 'red': red if red else 2, 'tone': tone})
-        new.append(nline(pre + ('card_g' if vname == 'gauges' else 'card_e'), tg, cconn, rows))
+        new.append(nline(pre + 'card_' + VCARD[vname], tg, cconn, rows))
     # the tyres: the car as an outline, each wheel's readings at the end of its line
     TL = [1258, 1512, 173, 261]
     for corner, x, yc in (('FL', TL[0], TL[2]), ('FR', TL[1], TL[2]), ('RL', TL[0], TL[3]), ('RR', TL[1], TL[3])):
@@ -714,6 +726,10 @@ EV_ENGINE = (('boost', 'gauge', 'Turbo', '{{boostPos}}', '{{u:pressure}}', 'boos
              ('avg', 'stopwatch', 'Vitesse moyenne', '{{avgSpeed}}', '{{u:speedLc}}', None, 0, 0, None, None))
 EV_ELEC = (('batt', 'battery', 'Batterie', '{{hvSoc}}', '%', 'hvSoc', 0, 100, None, 'blue'),
            ('share', 'leaf', 'Part en électrique', '{{evShare}}', '{{evShareUnit}}', None, 0, 0, None, None))
+EV_CONSO = (('cons', 'fuel', 'Essence l/100', '{{bcCons}}', '', 'bcCons', 0, 12, None, 'blue'),
+            ('celec', 'battBolt', 'kWh aux 100 km', '{{bcElec}}', '', 'bcElec', 0, 40, None, 'blue'),
+            ('aspd', 'gauge', 'Vitesse moyenne', '{{bcSpeed0}}', '{{u:speedLc}}', None, 0, 0, None, None),
+            ('dist', 'stopwatch', 'Trajet {{bcTime}}', '{{bcKm}}', '{{u:distLc}}', None, 0, 0, None, None))
 EV = dict(x=1440, y=232, w=370, h=330, x0=1454, x1=1784, t0=272, pitch=72, glass=[0.05, 0.0, 0.05], edge=[1.0, 0.45, 0.86], step=[300, 12, 0])
 
 
@@ -732,7 +748,7 @@ def evo_views(pre, conn, cconn):
     x0, x1 = EV['x0'], EV['x1']
     # what the theme does not show elsewhere (owner, 23 Nov 2026: "le thème BC reprend à peu près la même chose"): the oil, the coolant and the
     # electric range are on the bottom row, the outside temperature on the top one, the power and the recuperation in the left panel
-    for vname, vp, ROWS in (('gauges', 'g', EV_ENGINE), ('electric', 'e', EV_ELEC)):
+    for vname, vp, ROWS in (('gauges', 'g', EV_ENGINE), ('electric', 'e', EV_ELEC), ('conso', 'k', EV_CONSO)):
         tg = 'viewSel=%s' % vname
         rows = []
         for r, (k, ic, name, tok, unit, sig, mn, mx, red, tone) in enumerate(ROWS):
@@ -779,11 +795,16 @@ CV_VIEWS = (
     ('gauges', 'g', (('oil', 'HUILE', '{{oil}}', '{{u:temp}}', 'oil', 50, 150, False),
                      ('cool', 'REFROID.', '{{coolant}}', '{{u:temp}}', 'coolant', 40, 130, False),
                      ('boost', 'TURBO', '{{boostPos}}', '{{u:pressure}}', 'boost', 0, 2, False),
-                     ('avg', 'MOYENNE', '{{avgSpeed}}', '{{u:speedLc}}', None, 0, 0, False))),
+                     ('avg', 'MOY. {{u:speedLc}}', '{{avgSpeed}}', None, None, 0, 0, False))),      # (the unit in the caption since 0.24.5: after the number its "h" was cut)
     ('electric', 'e', (('batt', 'BATTERIE', '{{hvSoc}}', '%', 'hvSoc', 0, 100, True),
                        ('pow', 'PUISS.', '{{evPower}}', 'kW', 'evPower', 0, 80, False),
                        ('rec', 'RÉCUP.', '{{evRecup}}', 'kW', 'evRecup', 0, 60, False),
                        ('share', 'PART EV', '{{evShare}}', '{{evShareUnit}}', None, 0, 0, False))),
+    # (the units in the captions: "km/h" and "kWh" after a number are wider than a column leaves, the "h" of km/h was cut)
+    ('conso', 'k', (('cons', 'L/100 KM', '{{bcCons}}', None, 'bcCons', 0, 12, False),
+                    ('celec', 'KWH/100', '{{bcElec}}', None, 'bcElec', 0, 40, False),
+                    ('aspd', 'MOY. {{u:speedLc}}', '{{bcSpeed}}', None, 'bcSpeed', 0, 120, False),
+                    ('dist', 'DIST. {{u:distLc}}', '{{bcKm}}', None, 'bcKm', 0, 800, False))),
     ('tyres', 't', (('FL', 'AV G', '{{tyreP:FL}}', '{{u:pressure}}', 'tyreP:FL', 1.5, 3.0, True),
                     ('FR', 'AV D', '{{tyreP:FR}}', '{{u:pressure}}', 'tyreP:FR', 1.5, 3.0, True),
                     ('RL', 'AR G', '{{tyreP:RL}}', '{{u:pressure}}', 'tyreP:RL', 1.5, 3.0, True),
@@ -795,15 +816,17 @@ def circuit_views(pre, conn, cconn):
     new, S = [], 'xs_cv'
     cols, top = CV['cols'], CV['top']
 
+    wide = lambda unit: bool(unit) and 'speed' in unit
+
     def column(vp, i, key, cap, val, unit, sig, tg, vfont='c_val', extra=None):
         # under the stack (7 bars of 16 px from `top`): the grey caption, then the white number with its unit right after it
         x = cols[i]
         out = [text(pre + vp + '_%s_cap' % key, x, top + 124, 112, 39, cap, 'c_lbl', 'lbl', 'left', S, conn, toggle=tg),
-               text(pre + vp + '_%s' % key, x, top + 166, (62 if 'speed' in unit else 76) if unit else 112, 36 if vfont == 'c_val' else 32, val, vfont, 'fg',
+               text(pre + vp + '_%s' % key, x, top + 166, (62 if wide(unit) else 76) if unit else 112, 36 if vfont == 'c_val' else 32, val, vfont, 'fg',
                     'right' if unit else 'left', S, conn, toggle=tg, **(extra or {}))]
         if unit:      # (km/h needs more room than °C or bar: its number less; the box ends 1 px before the next column)
-            uw = 54 if 'speed' in unit else 40
-            out.append(text(pre + vp + '_%s_unit' % key, x + (64 if 'speed' in unit else 78), top + 168, uw, 33, unit, 'c_vu', 'fg', 'left', S, conn, toggle=tg))
+            uw = 54 if wide(unit) else 40
+            out.append(text(pre + vp + '_%s_unit' % key, x + (64 if wide(unit) else 78), top + 168, uw, 33, unit, 'c_vu', 'fg', 'left', S, conn, toggle=tg))
         return out
 
     def stacks(vp, tg, rows):
@@ -839,7 +862,7 @@ CAP = pack_sheets.CAP
 
 
 # (la vue, la voiture est en Sport) : la vue « Conduite » montre autre chose en Sport (G-force) et hors Sport (réglages des modes)
-STATES = ((None, False), ('gauges', False), ('tyres', False), ('drive', True), ('drive', False), ('electric', False))
+STATES = ((None, False), ('gauges', False), ('tyres', False), ('drive', True), ('drive', False), ('electric', False), ('conso', False))
 
 
 def loads(widgets):

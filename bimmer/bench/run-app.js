@@ -108,6 +108,10 @@ setInterval(() => {
     hu.feed('de.bmw.infotainment.KombiIF', 'statusRangeTankStatus', { fluidLevelFuelTank: Math.round(num('fuelL', 40)), range: Math.round(num('range', 450)) });
     // a plug-in hybrid's own electric range (km here: the car is set to metric above, the app's "units" setting decides)
     hu.feed('de.bmw.infotainment.KombiIF', 'displayRangeElectricVehicle', Math.round(num('evRange', 30)));
+    // BMW's on-board computer since the last refuelling (the trip view), as the owner's car sends it (ShakConso, 29 Nov 2026): tenths
+    hu.feed('de.bmw.infotainment.KombiIF', 'statusBordcomputerAverage', { speedAverage1BC1: Math.round(num('bcSpeed', 19.7) * 10), consumptionAverage1BC1: Math.round(num('bcCons', 3.7) * 10) });
+    hu.feed('de.bmw.infotainment.KombiIF', 'statusBordcomputerTravelData', { rideDurationHours: Math.floor(num('bcMin', 2876) / 60), rideDurationMinutes: Math.round(num('bcMin', 2876)) % 60, wayPassed: Math.round(num('bcKm', 897)) });
+    hu.feed('de.bmw.infotainment.KombiIF', 'statusConsumptionAverageElectricVehicle', { consumptionAverageElectricVehicleBC1: Math.round(num('bcElec', 19.1) * 10) });
     hu.feed('de.bmw.infrastructure.EnvironmentalInformation', 'ExteriorTemperature', { temperatureExterior: Math.round((num('ambient', 22) + 40) / 0.5) });
     // a plug-in hybrid's battery charge (%), which the real app reads from the battery unit: the bench hands it over as if it had
     if (hud && typeof v.hvSoc === 'number' && isFinite(v.hvSoc)) { hud.hvSoc = v.hvSoc; hud.hvSocAt = Date.now(); }

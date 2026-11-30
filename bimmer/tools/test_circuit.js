@@ -71,7 +71,7 @@ check('avec la carte (26 nov., 02:26, d\'après une vidéo) : le cadran glisse �
 });
 check('les vues BC : dans le style du thème (piles de barres, légendes grises), dans le panneau, sans chevauchement', () => {
     const P = { x: 1150, y: 197, w: 496, h: 326 };
-    const views = [['gauges', false], ['electric', false], ['tyres', false], ['drive', true], ['drive', false]];
+    const views = [['gauges', false], ['electric', false], ['conso', false], ['tyres', false], ['drive', true], ['drive', false]];
     views.forEach(([v, sp]) => {
         const ws = shown(false, v, sp, false).filter((w) => /^xb_c/.test(w.id));
         assert(ws.length >= 5, v + ' : ' + ws.length + ' widgets');
@@ -84,7 +84,7 @@ check('les vues BC : dans le style du thème (piles de barres, légendes grises)
     });
 });
 check('aucun texte n\'en recouvre un autre, dans chaque état (carte, vue, alerte)', () => {
-    [false, true].forEach((map) => [null, 'gauges', 'electric', 'tyres', 'drive'].forEach((v) => [false, true].forEach((inside) => {
+    [false, true].forEach((map) => [null, 'gauges', 'electric', 'conso', 'tyres', 'drive'].forEach((v) => [false, true].forEach((inside) => {
         const t = shown(map, v, v === 'drive', inside).filter((w) => IMG[w.type] && !(w.toggle && /danger/.test(w.toggle)));
         const sign = (a, b) => /^m?lim(_nxt)?_ring$/.test(a.id) && b.id === a.id.replace('ring', 'num');      // (un panneau porte son chiffre)
         t.forEach((a, i) => t.slice(i + 1).forEach((b) => assert(!hit(a, b) || sign(a, b) || sign(b, a), a.id + ' / ' + b.id + ' (carte ' + map + ', vue ' + v + ')')));

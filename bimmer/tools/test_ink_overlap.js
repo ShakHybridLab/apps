@@ -12,6 +12,7 @@ const WORST = {
     ambient: '+38', boost: '1.85', boostPos: '1.85', boostPeak: '1.85', coolant: '118', oil: '148', dangerDist: '990', dangerLimit: '130', evRange: '88', evShare: '100',
     gFwd: '1.25 BRK', gSide: '1.25 R', gBest: '1.25', hvSoc: '100', limit: '130', nextLimit: '130', rangeTotal: '888', range: '888', speed: '248', time: '23:59',
     tyreP: '2.8', tyreT: '58', gear: 'M8', gearBig: '8', gearProg: 'M', stage: 'M', gearnum: '8', gearInD: '8', launch: '10.0', launchUnit: 's', avgSpeed: '188',
+    bcCons: '18.8', bcElec: '38.8', bcSpeed: '108.8', bcSpeed0: '108', bcKm: '1888', bcTime: '188 h 58',
     evPower: '88', evRecup: '88', powerKw: '-88', fuelPct: '100', modeShort: 'SPORT IND.', ampmLc: 'pm', ampm: 'PM', evShareUnit: '%', chargeNote: 'CHARGE',
     'u:temp': '°C', 'u:pressure': 'bar', 'u:speedLc': 'km/h', 'u:speed': 'KM/H', 'u:distLc': 'km', 'u:dist': 'KM', 'u:boost': 'BAR', dangerUnit: 'km',
     badge: 'BMW X3 xDrive30e', tachUnit: 'tr/min x 1000', launchReady: 'Launch Control Ready', torque: '488', 'u:torque': 'Nm', spd: '320', ms: '330', tc: '150', rpm: '6500',

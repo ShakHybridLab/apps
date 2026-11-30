@@ -31,7 +31,12 @@
    "statusRangeTankStatus": "rs",
    "displayRangeElectricVehicle": "rs",
    "statusDisplayElectricalPowerDistribution": "rs",
-   "statusActiveCCMessage": "rs"
+   "statusActiveCCMessage": "rs",
+   "statusBordcomputerAverage": "s",
+   "statusBordcomputerTravelData": "s",
+   "statusBordcomputerElectricData": "s",
+   "statusConsumptionAverageElectricVehicle": "s",
+   "statusBordcomputerStatus2": "s"
   },
   "de.bmw.infotainment.vehicle.Vehicle": {
    "statusNewCurrentUnitsStatusExt": "rs"

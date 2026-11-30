@@ -2,7 +2,7 @@
   "id": "shaktheme",
   "title": "ShakTheme",
   "description": "ShakTheme redessine le cluster : thèmes Sport, M, M Blade et Navi avec shiftlight, fenêtre pour la carte du téléphone, températures d'huile et d'eau qui changent de couleur, batterie et autonomie électrique, et flux d'énergie",
-  "version": "0.24.4",
+  "version": "0.24.5",
   "vendor": "custom",
   "startType": "autostart",
   "loggingId": "OAC1",
@@ -94,6 +94,9 @@
       "statusRangeTankStatus": "rs",
       "displayRangeElectricVehicle": "rs",
       "statusActiveCCMessage": "rs",
+      "statusBordcomputerAverage": "s",
+      "statusBordcomputerTravelData": "s",
+      "statusConsumptionAverageElectricVehicle": "s",
       "_optional": "statusActiveCCMessage: the check control message showing (the warning triangle beside the speed limit); the fuel and electric ranges. statusDisplayElectricalPowerDistribution (only shown on the Signals tab) was taken off on 23 Nov 2026: nothing drew from it"
     },
     "de.bmw.infotainment.vehicle.Vehicle": {
@@ -300,6 +303,18 @@
       "label": "Carte seulement avec la touche BC (sinon toujours affichée)",
       "type": "bool",
       "default": false
+    },
+    {
+      "key": "mapFps",
+      "label": "Carte du téléphone : images par seconde pendant que le thème est affiché (moins = le thème saute moins)",
+      "type": "choice",
+      "default": "15",
+      "options": [
+        ["15", "15 par seconde (recommandé)"],
+        ["20", "20 par seconde"],
+        ["30", "30 par seconde"],
+        ["off", "Ne pas limiter"]
+      ]
     },
     {
       "key": "centreWindow",
@@ -687,6 +702,10 @@
         [
           "electric",
           "Électrique"
+        ],
+        [
+          "conso",
+          "Trajet"
         ]
       ]
     },

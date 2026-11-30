@@ -56,8 +56,9 @@ CLUSTER_FONTS = [
     ('m_unit', 'Barlow-Medium.ttf', 30, LOWER + UPPER + '°/-.'),
     ('m_label', 'Orbitron[wght].ttf', 20, UPPER + ' -', 0, 'Bold'),
     # the names of the rows in M Blade's views, written out in full with their accents (the owner, 19 Nov 2026: "naturel, pas de langage court")
-    ('m_name', 'Barlow-Medium.ttf', 22, UPPER + LOWER + " -'éèêàçùôî"),
-    ('m_name_s', 'Barlow-Medium.ttf', 18, UPPER + LOWER + " -'éèêàçùôî"),      # the same, small: the two-line names under Sport's round gauges
+    # (digits since 0.24.5, the trip view's « Essence aux 100 km », « Trajet 47 h 56 »: added as "tuck", the cell and every glyph before them unchanged)
+    ('m_name', 'Barlow-Medium.ttf', 22, UPPER + LOWER + " -'éèêàçùôî" + DIGITS + '/', 0, None, None, DIGITS + '/'),
+    ('m_name_s', 'Barlow-Medium.ttf', 18, UPPER + LOWER + " -'éèêàçùôî" + DIGITS + '/', 0, None, None, DIGITS + '/'),      # the same, small: the two-line names under Sport's round gauges
     ('m_tiny', 'Barlow-Medium.ttf', 26, LOWER + DIGITS + 'CFW./ -°%'),
     ('m_badge', 'Barlow-Medium.ttf', 26, UPPER + LOWER + DIGITS + ' -'),
     ('mode', 'Barlow-Medium.ttf', 22, UPPER + LOWER + DIGITS + ' -'),   # the drive mode, small, bottom right of every theme ({{modeName}})

@@ -338,6 +338,11 @@ const FADE_IN_MS = 450 * TRANS_SLOW;
 const SHOW_MS = 900 * TRANS_SLOW;
 const GEO_MS = 850 * TRANS_SLOW;
 const GLIDE_OUT_MS = 420 * TRANS_SLOW;   // the map going: its texts glide back toward their places as they fade, before the window closes     // the map's window opening (closing: 0.75 of it) and, with it, the texts and gauges gliding to their places beside the map (_glideOf)     // the map window closes when Maps on Cluster's status file has been unreadable this long (_mapStalled)
+// The link from the head unit to the cluster is one for every app, and "too much upload makes the cluster drop scenes" (cluster-render's README,
+// "Upload budget": the status line's "BMW a lâché le thème" is that, E_FETCH_STATUS_REMOVED). The phone's map is a video on that link. While the
+// theme shows, its backdrop asks cluster-render to write the other apps' videos at most this many times a second (a layer's "others_fps",
+// PROTOCOL.md "Bandwidth for a layer": 15 is the least, half the 30 a map is made at); the setting "mapFps" picks it, "off" asks nothing.
+const MAP_FPS = { 15: 15, 20: 20, 30: 30 };
 const SHEET_POOL_BYTES = 6 * 1024 * 1024;   // the sheets' fill buffers kept from one rebuild to the next (_sheetBuf)
 const PIXEL_BYTES = 16 * 1024 * 1024;   // cluster-render's pixel memory for every app's images together (CompositorLimits.pixel_bytes)
 const SHEET_AREA_FRAC = 4;       // the first sheet size limit: 1/4 of the target area (see the header)
@@ -384,12 +389,14 @@ const EST = { massKg: 2150, drag: 0.5, roll: 0.010, etaDrive: 0.85, etaRegen: 0.
 const MODE_SETTLE_MS = 1500;      // a drive mode must hold this long before the theme follows it (a mode sent for a moment is ignored)
 const GAPS_KEPT = 8;               // the moments the theme may have gone (see this.gaps) kept in gaps.json
 const SPEED_FILTER_MS = 90;      // the speed bars' own smoothing (the car sends the speed a few times a second): the bars glide, the digits stay the car's own
-const ZOOM_MS = 60;              // the scale numbers that grow or change colour re-draw this often while they ease
+const ZOOM_MS = 100;             // (60 until 0.24.5: fewer pictures of the scale numbers a second, see MAP_FPS)
+const ZOOM_MS_WAS = 60;              // the scale numbers that grow or change colour re-draw this often while they ease
 // the keys of a text widget that never changes once drawn (any other key, or a {{token}}, makes it live: _create "still")
 const STILL_KEYS = { id: true, type: true, font: true, color: true, align: true, x: true, y: true, w: true, h: true, text: true, class: true, z: true,
     sheet: true, conn: true, toggle: true, spacing: true, glow: true, color2: true, fit: true, grow: true, fixed: true, rect: true, _note: true, _comment: true };
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
-const SPEED_TEXT_MS = 40;        // the speed's digits: up to 25 times a second, so a new reading (DisplayDataServer every RPM2_POLL_MS) shows at once
+const SPEED_TEXT_MS = 150;       // (40 until 0.24.5: up to 25 pictures of the big digits a second, most of what the theme uploads to the cluster; see MAP_FPS)
+const SPEED_TEXT_MS_WAS = 40;        // the speed's digits: up to 25 times a second, so a new reading (DisplayDataServer every RPM2_POLL_MS) shows at once
 const TARGET_SIZES = { hud: [800, 480], panel: [1920, 720] };
 // X3 30e (plug-in hybrid): three modes, Hybrid / Hybrid Eco Pro / Sport, no Comfort (a Comfort number, if the car
 // ever sends one, counts as Hybrid). There is no "Electric Eco Pro" (the owner, Nov 16 2026): its Eco Pro is the Hybrid Eco Pro; every
@@ -670,6 +677,7 @@ class HudApp {
         this.evKm = 0;                   // of it, km driven with the engine off (a plug-in hybrid): {{evShare}}
         this.tripKm = 0;                 // this drive (since the app started with the car): km driven and
         this.tripMs = 0;                 // ms moving, for {{avgSpeed}}
+        this.bc = { cons: null, speed: null, elec: null, km: null, min: null };   // BMW's on-board computer since the last refuelling (the view "conso")
         this.tripT = 0;
         this.driveMode = null;           // 'hybrid' | 'electric' | 'eco' | 'sport', once the car has said
         // the drive mode the layout follows: driveMode once it has held MODE_SETTLE_MS (the names and colours on the screen take driveMode at once). Before
@@ -991,6 +999,22 @@ class HudApp {
                     if (!isNum(this.carErange)) this.log.info('electric range from the car: ' + n + (this.setting('units') === 'us' ? ' mi' : ' km'));
                     this.carErange = n * (this.setting('units') === 'us' ? 1.609344 : 1); this.carErangeAt = Date.now();
                 },
+                // BMW's own on-board computer, "since the last refuelling" (the view "conso"; read on the owner's car with ShakConso, 29 Nov 2026,
+                // against BMW's screen at the same minute, docs/car_catalog_notes.md): tenths of l/100 km, of km/h and of kWh/100 km, whole km,
+                // hours and minutes. 0xFFFF-like values (over 6000) are none. Told at each change; only an app that declares them asks (below).
+                statusBordcomputerAverage: (v) => {
+                    const c = v && v.consumptionAverage1BC1, sp = v && v.speedAverage1BC1;
+                    this.bc.cons = isNum(c) && c >= 0 && c < 6000 ? c / 10 : null; this.bc.speed = isNum(sp) && sp >= 0 && sp < 6000 ? sp / 10 : null;
+                },
+                statusBordcomputerTravelData: (v) => {
+                    const h = v && v.rideDurationHours, m = v && v.rideDurationMinutes, km = v && v.wayPassed;
+                    this.bc.min = isNum(h) && isNum(m) && h >= 0 && h < 60000 && m >= 0 && m < 60 ? h * 60 + m : null;
+                    this.bc.km = isNum(km) && km >= 0 && km < 600000 ? km : null;
+                },
+                statusConsumptionAverageElectricVehicle: (v) => {
+                    const e = v && v.consumptionAverageElectricVehicleBC1;
+                    this.bc.elec = isNum(e) && e >= 0 && e < 6000 ? e / 10 : null;
+                },
             },
             // tyre pressure and temperature per corner, in the car's own display units (_tyreBar / _tyreC).
             // The car never notifies these (BMW's own x_call only ever reads them), so they are polled.
@@ -1074,6 +1098,8 @@ class HudApp {
         // fall back to the crank torque): an app that does not declare it does not ask the car for it
         const FES = 'de.bmw.infotainment.drivingexcitement.FES';
         if (!(decl[FES] && decl[FES].statusVehicleDynamicEngine)) delete extra[FES].statusVehicleDynamicEngine;
+        const KOMBI = 'de.bmw.infotainment.KombiIF';
+        ['statusBordcomputerAverage', 'statusBordcomputerTravelData', 'statusConsumptionAverageElectricVehicle'].forEach((f) => { if (!(decl[KOMBI] && decl[KOMBI][f])) delete extra[KOMBI][f]; });
         PROBES.concat([GUIDE]).forEach((p) => {
             if (!decl[p.iface] || !decl[p.iface][p.field]) return;
             const group = (extra[p.iface] = extra[p.iface] || {}), prev = group[p.field];
@@ -1185,7 +1211,7 @@ class HudApp {
             this._statusSoon();
         });
         on('stalled', (why) => { this.log.warn('cluster-render connection' + tag + ' stalled (' + why + '): connecting again'); this._gap('connection stalled, made again' + tag + ' (' + why + ')'); this._statusSoon(); });
-        on('budget', (capKb, maxKb, reason) => this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'));
+        on('budget', (capKb, maxKb, reason) => { this.budget = { cap: capKb, max: maxKb }; this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'); });
         on('status', (text) => {
             this.log.info('cluster-render status: ' + text);
             const ids = sceneIdsOf(text);
@@ -1816,7 +1842,8 @@ class HudApp {
         const mw = this.mapWin && isNum(this.mapWin.changedAt) && now - this.mapWin.changedAt < 30000 ? (this.mapWin.holding ? 'window set' : 'window given back') + ago(this.mapWin.changedAt) : null;
         const ctx = [isNum(d.speed) ? Math.round(d.speed) + ' km/h' : null,
             ws ? 'map ' + ws + (wz.stateWas ? ' (was ' + wz.stateWas + ')' : '') + ago(wz.stateAt) : null, mw && mw.indexOf(' ago') > 0 ? mw : null,
-            this.carAlert === true ? 'car alert' : null].filter(Boolean).join(', ');
+            this.carAlert === true ? 'car alert' : null, this.budget && isNum(this.budget.cap) ? 'cap ' + this.budget.cap : null,
+            this._upRate() ? 'up ' + this._upRate().now + '/' + this._upRate().peak : null].filter(Boolean).join(', ');
         this.gaps.push({ at, t: now, why: why.slice(0, 120), ctx: ctx.slice(0, 140), back: null });
         if (this.gaps.length > GAPS_KEPT) this.gaps = this.gaps.slice(-GAPS_KEPT);
         this.log.warn('the theme may have gone for a moment (' + at + '): ' + why + (ctx ? ' [' + ctx + ']' : ''));
@@ -1869,18 +1896,19 @@ class HudApp {
         let lag = 0, again = 0;
         this.clients.forEach((c) => { if (c && isNum(c.rtt)) lag = Math.max(lag, c.rtt); if (c) again += c.restarts || 0; });
         const late = (this.clients.some((c) => c && isNum(c.rtt)) ? ', cluster delay ' + lag + ' ms' : '') + (again ? ', ' + again + ' stalled connections made again' : '');
+        const upr = this._upRate(), sent = upr ? ', upload ' + upr.now + ' kB/s (peak ' + upr.peak + ')' : '';
         const conns = this._connCount();
         const layers = ', ' + this._layerCount(this._layerRefs().length) + (conns > 1 ? ' on ' + conns + ' connections' : '')
             + (this.pixelBytes ? ', ' + mib(this.pixelBytes) + ' of 16 MiB pixels' : '');
-        if (this.layoutTheme) return this.label + ' on' + mode + ': ' + name + ' theme' + layers + demo + drawn + late + this._lastGap();
+        if (this.layoutTheme) return this.label + ' on' + mode + ': ' + name + ' theme' + layers + demo + drawn + late + sent + this._lastGap();
         const theme = THEMES[this.themeName] ? THEMES[this.themeName].name : this.themeName;
         const auto = this.setting('hudTheme') === 'auto' ? ' (Auto)' : '';
-        return this.label + ' on' + mode + ': ' + name + ' layout, ' + theme + ' theme' + auto + layers + demo + drawn + late;
+        return this.label + ' on' + mode + ': ' + name + ' layout, ' + theme + ' theme' + auto + layers + demo + drawn + late + sent;
     }
 
     _status() {
         // the Waze map's state rides along while that setting is on (and redraws the page's Map tab when it changes)
-        const s = this.statusText() + (this.waze && this.setting('mapInTheme') === true ? '; Map: ' + this.waze.info().text : '');
+        const s = this.statusText() + (this.waze && this.setting('mapInTheme') === true ? '; Map: ' + this.waze.info().text + (this.heldFps ? ' (' + this.heldFps + '/s)' : '') : '');
         if (s === this.lastStatus) return;
         this.lastStatus = s;
         this.statusListeners.forEach((fn) => { try { fn(s); } catch (e) { this.log.warn('status listener: ' + e); } });
@@ -2372,6 +2400,11 @@ class HudApp {
             return isNum(shared) ? shared : this.car.data().demo ? 64 : null;
         }
         if (name === 'evRange') return this._evRangeNow();
+        // BMW's on-board computer (the view "conso"): l/100 km, kWh/100 km, km/h, km, minutes; made-up steady values in the kit's demo drive
+        if (name === 'bcCons' || name === 'bcElec' || name === 'bcSpeed' || name === 'bcKm' || name === 'bcMin') {
+            const v = this.bc[{ bcCons: 'cons', bcElec: 'elec', bcSpeed: 'speed', bcKm: 'km', bcMin: 'min' }[name]];
+            return isNum(v) ? v : this.car.data().demo ? { bcCons: 3.7, bcElec: 19.1, bcSpeed: 19.7, bcKm: 897, bcMin: 2876 }[name] : null;
+        }
         // how near the danger zone is, 0 at 500 m (where the alert starts) to 1 at the zone: a bar that fills on the way (ShakHUD's alert)
         if (name === 'dangerNear') { const d = this.danger.state(); return d && d.on && isNum(d.distM) ? Math.max(0, Math.min(1, 1 - d.distM / 500)) : null; }
         // the electric view (19 Nov 2026): the motor's power as two readings, what it gives (evPower) and what it takes back (evRecup), in kW
@@ -2564,6 +2597,13 @@ class HudApp {
             case 'evShareUnit': return isNum(this._evShare()) ? '%' : '';
             case 'launchUnit': return isNum(this._launchTime(Date.now())) ? 's' : '';
             case 'hvSoc': { const v = this._raw('hvSoc'); return isNum(v) ? String(Math.round(v)) : '--'; }
+            // BMW's on-board computer: one decimal as BMW shows them; the distance and the average speed in miles with US units (the two
+            // consumptions stay per 100 km); the duration "47 h 56", or "56 min" under an hour
+            case 'bcCons': case 'bcElec': return fix(this._raw(tok), 1);
+            case 'bcSpeed': { const v = this._raw('bcSpeed'); return fix(isNum(v) && us ? v * 0.621371 : v, 1); }
+            case 'bcSpeed0': { const v = this._raw('bcSpeed'); return fix(isNum(v) && us ? v * 0.621371 : v, 0); }      // (Circuit's narrow columns)
+            case 'bcKm': { const v = this._raw('bcKm'); return isNum(v) ? String(Math.round(us ? v * 0.621371 : v)) : '--'; }
+            case 'bcTime': { const v = this._raw('bcMin'); return !isNum(v) ? '--' : v < 60 ? v + ' min' : Math.floor(v / 60) + ' h ' + pad2(v % 60); }
             case 'evPower': case 'evRecup': { const v = this._raw(tok); return isNum(v) ? String(Math.round(v)) : '--'; }
             case 'evRange': { const v = this._raw('evRange'); return isNum(v) ? String(Math.round(us ? v * 0.621371 : v)) : '--'; }
             case 'fuelPct': { const v = this._raw('fuel'); return isNum(v) ? String(Math.round(v * 100)) : '--'; }
@@ -2765,6 +2805,31 @@ class HudApp {
         if (!n) { go(); return; }
         this.softDue = now + out + 10;
         this.softT = setTimeout(() => this._guard('soft rebuild', go), out + 10);
+    }
+
+    /** The rate the other apps' videos are held to while the theme shows (MAP_FPS), 0 for none: the cluster panel only, a service that knows it. */
+    _othersFps(c) {
+        if (this.target !== 'panel' || !c || c.othersFps !== true || !this.ctx.settings.item('mapFps')) return 0;
+        return MAP_FPS[this.setting('mapFps')] || 0;
+    }
+
+    /**
+     * What the app uploads to cluster-render, in KB of pictures a second: sampled once a second (the loop), { now: the last 5 s, peak: the
+     * busiest second of the last minute }. The cluster drops what it shows when the link from the head unit carries too much (MAP_FPS): the
+     * status line and each gap say how much was ours ("it jumps even without Waze", owner, 30 Nov 2026).
+     */
+    _upSample(now) {
+        const u = this.up || (this.up = { at: 0, total: 0, secs: [] });
+        if (now - u.at < 1000) return;
+        const total = this.clients.reduce((a, c) => a + (c.pxSent || 0), 0);
+        if (u.at && now - u.at < 5000) { u.secs.push(Math.max(0, total - u.total) / ((now - u.at) / 1000)); if (u.secs.length > 60) u.secs.shift(); }
+        u.at = now; u.total = total;
+    }
+    _upRate() {
+        const s = this.up ? this.up.secs : [];
+        if (!s.length) return null;
+        const last = s.slice(-5);
+        return { now: Math.round(last.reduce((a, b) => a + b, 0) / last.length / 1024), peak: Math.round(Math.max.apply(null, s) / 1024) };
     }
 
     /** A layer's opacity to `to` over `dur` ms, starting `delay` ms from now (the loop steps it, _fadeStep). */
@@ -3366,6 +3431,11 @@ class HudApp {
             const a0 = keep ? undefined : this._newAlpha(full);
             const gl = a0 === 0 && !full && this.geoAnim ? this._glideFit(this._glideOf([w]), r) : null;
             const base = { target: this.target, klass: w.class || 'content', z: w.z || 0, x: gl ? r.x - gl[0] : r.x, y: gl ? r.y - gl[1] : r.y, w: r.w, h: r.h, opacity: a0 };
+            // the main backdrop carries the hold on the other apps' videos (MAP_FPS); a kept one is told again (the setting may have changed)
+            const hold = BACKDROP_TYPES[w.type] && !w.follow ? this._othersFps(c) : null;
+            if (hold) base.others_fps = hold;
+            if (keep && hold !== null) c.set(keep.ref, { others_fps: hold });
+            if (hold !== null) this.heldFps = hold;
             if (keep) ref = keep.ref;                                   // the same layer as before the rebuild (_keepLayers)
             else if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, base));
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : w.type === 'shiftlight' && w.style === 'pills' ? shaders.shiftpills : shaders.accented(w.type, this.accentHue) }, base));
@@ -4006,6 +4076,7 @@ class HudApp {
         if (isNum(b) && (!isNum(this.boostPeak) || b > this.boostPeak)) this.boostPeak = b;
         if (!this.client.ready) return;
         // the transitions: the fades, the map window's size while it opens or closes (and once more at the end)
+        this._upSample(now);
         if (this.fades.size) this._fadeStep(now);
         if (this.geoAnim || this.geoEnd) { this._geoF(now); this._holeFrame(); if (!this.geoAnim) this.geoEnd = false; }
         if (this.glides.size) this._glideStep(now);

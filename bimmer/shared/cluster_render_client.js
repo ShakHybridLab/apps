@@ -71,7 +71,7 @@ const PING_LOST_MS = 20000;      // (12 s in 0.22.1, 20 s since 0.22.9: still a 
  * AND nothing at all must have come back nor left our socket for ALIVE_MS. A full socket must not move for STALL_MS, 8 s instead of 4.) */
 const ALIVE_MS = 4000;
 const SET_KEYS = ['klass', 'z', 'x', 'y', 'w', 'h', 'visible', 'exclusive', 'prewarm', 'contend', 'guide_hold',
-    'opacity', 'rotate', 'sx', 'sy', 'px', 'py'];
+    'opacity', 'rotate', 'sx', 'sy', 'px', 'py', 'others_fps'];
 const MESH_KEYS = ['projection', 'fov', 'ortho_h', 'near', 'far', 'cx', 'cy', 'cz', 'crx', 'cry', 'crz'];
 const UNIFORM_WIDTH = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16 };
 
@@ -161,6 +161,7 @@ class ClusterRender extends EventEmitter {
         this.timer = null;
         this.layers = new Map();     /* ref -> { kind, opts, uniforms, parts, binds, anims, image, dirty, whole } */
         this.nextRef = 1;
+        this.pxSent = 0;             /* bytes of pictures written to the service since the start */
         this.pendingFrames = new Map();   /* ref -> frame message waiting for the socket */
         this.blocked = false;
         this.inbuf = Buffer.alloc(0);
@@ -308,6 +309,8 @@ class ClusterRender extends EventEmitter {
         if (ev.ev === 'hello') {
             this.backend = ev.backend;
             this.targets = ev.targets;
+            /* What this service knows (PROTOCOL.md "hello"): a layer's others_fps only where it says so. */
+            this.othersFps = ev.others_fps === 1;
             this.ready = true;
             this.backoff = 0;
             if (this.helloTimer) clearTimeout(this.helloTimer);
@@ -397,12 +400,14 @@ class ClusterRender extends EventEmitter {
             l.dirty = [];
             l.dirtyBytes = 0;
             this.lastPumped = ref;
+            this.pxSent += px.length;          /* (what this client uploads: the pictures; hud.js shows the rate) */
             if (!this.sock.write(frameMessage(ref, 0, rects, px))) this.blocked = true;
         });
         for (const ref of Array.from(this.pendingFrames.keys())) {
             if (this.blocked) break;
             const m = this.pendingFrames.get(ref);
             this.pendingFrames.delete(ref);
+            this.pxSent += m.length;
             if (!this.sock.write(m)) this.blocked = true;
         }
     }

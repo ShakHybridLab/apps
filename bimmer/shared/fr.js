@@ -129,6 +129,7 @@ const STATUS = [
     [/, ([\d.]+) MiB of 16 MiB pixels/, ', $1 Mio de pixels sur 16'], [/, demo data/, ', données de démo'],
     [/, (\d+) of (\d+) layers? drawn/, ', $1 couches affichées sur $2'],
     [/, cluster delay (\d+) ms/, ', délai du cluster $1 ms'],
+    [/, upload (\d+) kB\/s \(peak (\d+)\)/, ', envoi $1 Ko/s (max $2)'], [/, cap (\d+)/g, ', plafond $1'], [/, up (\d+)\/(\d+)/g, ', envoi $1/$2'],
     [/, (\d+) stalled connections made again/, ', $1 connexions figées refaites'],
     [/, last gap (\d\d:\d\d) \(app started\)/g, ', dernier trou $1 (appli démarrée)'],
     [/, last gap (\d\d:\d\d) \(settings put back after a crash\)/g, ', dernier trou $1 (réglages remis après un plantage)'],
@@ -156,7 +157,10 @@ function status(s) {
     const cut = s.indexOf('; Map: ');
     let head = cut < 0 ? s : s.slice(0, cut);
     STATUS.forEach((r) => { head = head.replace(r[0], r[1]); });
-    return cut < 0 ? head : head + ' ; Carte : ' + tr(s.slice(cut + 7));
+    if (cut < 0) return head;
+    // (the map's own state, then the rate the theme holds its video to: "(15/s)")
+    const tail = s.slice(cut + 7), m = / \((\d+)\/s\)$/.exec(tail);
+    return head + ' ; Carte : ' + tr(m ? tail.slice(0, m.index) : tail) + (m ? ' (' + m[1] + ' i/s)' : '');
 }
 
 const PATTERNS = [

@@ -1477,7 +1477,7 @@
       ],
       "ringWhen": "dangerLimit",
       "toggle": "danger",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "al_cam",
@@ -1495,7 +1495,7 @@
         255
       ],
       "toggle": "danger",
-      "sheet": "s12",
+      "sheet": "s10",
       "conn": 1
     },
     {
@@ -1516,7 +1516,7 @@
       ],
       "align": "left",
       "toggle": "danger",
-      "sheet": "s12",
+      "sheet": "s10",
       "conn": 1
     },
     {
@@ -1532,7 +1532,7 @@
       "color": "fg",
       "align": "right",
       "toggle": "dangerAhead",
-      "sheet": "s12",
+      "sheet": "s10",
       "conn": 1
     },
     {
@@ -1548,7 +1548,7 @@
       "color": "dim",
       "align": "left",
       "toggle": "dangerAhead",
-      "sheet": "s12",
+      "sheet": "s10",
       "conn": 1
     },
     {
@@ -1564,7 +1564,7 @@
       "color": "fg",
       "align": "left",
       "toggle": "dangerInside",
-      "sheet": "s12",
+      "sheet": "s10",
       "conn": 1
     },
     {
@@ -1580,7 +1580,7 @@
       "color": "fg",
       "align": "center",
       "toggle": "dangerLimit",
-      "sheet": "s12",
+      "sheet": "s10",
       "conn": 1
     },
     {
@@ -1597,7 +1597,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_boost_unit",
@@ -1613,7 +1613,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_boost_name",
@@ -1629,7 +1629,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_boost_nameb",
@@ -1645,7 +1645,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_oil",
@@ -1662,7 +1662,7 @@
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
       "tempBy": "oil",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_oil_unit",
@@ -1678,7 +1678,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_oil_name",
@@ -1694,7 +1694,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_oil_nameb",
@@ -1710,7 +1710,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_cool",
@@ -1727,7 +1727,7 @@
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
       "tempBy": "coolant",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_cool_unit",
@@ -1743,7 +1743,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_cool_name",
@@ -1759,7 +1759,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_cool_nameb",
@@ -1775,7 +1775,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_out",
@@ -1792,7 +1792,7 @@
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
       "iceBy": true,
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_out_unit",
@@ -1808,7 +1808,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_out_name",
@@ -1824,7 +1824,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_g_out_nameb",
@@ -1840,7 +1840,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_card_g",
@@ -1923,7 +1923,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_batt_unit",
@@ -1939,7 +1939,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_batt_name",
@@ -1955,7 +1955,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_batt_nameb",
@@ -1971,7 +1971,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erange",
@@ -1987,7 +1987,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erange_unit",
@@ -2003,7 +2003,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erange_name",
@@ -2019,7 +2019,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erange_nameb",
@@ -2035,7 +2035,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_epow",
@@ -2051,7 +2051,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_epow_unit",
@@ -2067,7 +2067,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_epow_name",
@@ -2083,7 +2083,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_epow_nameb",
@@ -2099,7 +2099,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erec",
@@ -2115,7 +2115,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erec_unit",
@@ -2131,7 +2131,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erec_name",
@@ -2147,7 +2147,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_e_erec_nameb",
@@ -2163,7 +2163,7 @@
       "align": "center",
       "toggle": "viewSel=electric&!mapUp",
       "sheet": "xs_s",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_card_e",
@@ -2233,6 +2233,329 @@
       "conn": 3
     },
     {
+      "id": "xb_k_cons",
+      "type": "text",
+      "z": 5,
+      "x": 721,
+      "y": 496,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcCons}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_cons_unit",
+      "type": "text",
+      "z": 5,
+      "x": 738,
+      "y": 525,
+      "w": 48,
+      "h": 29,
+      "text": "",
+      "font": "s_unit",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_cons_name",
+      "type": "text",
+      "z": 5,
+      "x": 696,
+      "y": 573,
+      "w": 132,
+      "h": 20,
+      "text": "Litres",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_cons_nameb",
+      "type": "text",
+      "z": 5,
+      "x": 696,
+      "y": 593,
+      "w": 132,
+      "h": 20,
+      "text": "aux 100 km",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_celec",
+      "type": "text",
+      "z": 5,
+      "x": 853,
+      "y": 496,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcElec}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_celec_unit",
+      "type": "text",
+      "z": 5,
+      "x": 870,
+      "y": 525,
+      "w": 48,
+      "h": 29,
+      "text": "",
+      "font": "s_unit",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_celec_name",
+      "type": "text",
+      "z": 5,
+      "x": 828,
+      "y": 573,
+      "w": 132,
+      "h": 20,
+      "text": "kWh",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_celec_nameb",
+      "type": "text",
+      "z": 5,
+      "x": 828,
+      "y": 593,
+      "w": 132,
+      "h": 20,
+      "text": "aux 100 km",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_aspd",
+      "type": "text",
+      "z": 5,
+      "x": 985,
+      "y": 496,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcSpeed}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_aspd_unit",
+      "type": "text",
+      "z": 5,
+      "x": 1002,
+      "y": 525,
+      "w": 48,
+      "h": 29,
+      "text": "",
+      "font": "s_unit",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_aspd_name",
+      "type": "text",
+      "z": 5,
+      "x": 960,
+      "y": 573,
+      "w": 132,
+      "h": 20,
+      "text": "Moyenne",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_aspd_nameb",
+      "type": "text",
+      "z": 5,
+      "x": 960,
+      "y": 593,
+      "w": 132,
+      "h": 20,
+      "text": "en {{u:speedLc}}",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_dist",
+      "type": "text",
+      "z": 5,
+      "x": 1117,
+      "y": 496,
+      "w": 82,
+      "h": 21,
+      "text": "{{bcKm}}",
+      "font": "r_val",
+      "color": "fg",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_dist_unit",
+      "type": "text",
+      "z": 5,
+      "x": 1134,
+      "y": 525,
+      "w": 48,
+      "h": 29,
+      "text": "{{u:distLc}}",
+      "font": "s_unit",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_dist_name",
+      "type": "text",
+      "z": 5,
+      "x": 1092,
+      "y": 573,
+      "w": 132,
+      "h": 20,
+      "text": "Trajet",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_k_dist_nameb",
+      "type": "text",
+      "z": 5,
+      "x": 1092,
+      "y": 593,
+      "w": 132,
+      "h": 20,
+      "text": "{{bcTime}}",
+      "font": "m_name_s",
+      "color": "dim",
+      "align": "center",
+      "toggle": "viewSel=conso&!mapUp",
+      "sheet": "xs_s",
+      "conn": 2
+    },
+    {
+      "id": "xb_card_k",
+      "type": "sring",
+      "class": "content",
+      "z": 2,
+      "x": 696,
+      "y": 452,
+      "w": 528,
+      "h": 120,
+      "card": [
+        49,
+        9,
+        26
+      ],
+      "glass": [
+        0.01,
+        0.04,
+        0.14
+      ],
+      "edge": [
+        0.36,
+        0.62,
+        1.0
+      ],
+      "bar": [
+        762,
+        894
+      ],
+      "rows": [
+        {
+          "y": 511,
+          "signal": "bcCons",
+          "min": 0,
+          "max": 12,
+          "red": 2,
+          "tone": "blue"
+        },
+        {
+          "y": 511,
+          "signal": "bcElec",
+          "min": 0,
+          "max": 40,
+          "red": 2,
+          "tone": "green"
+        },
+        {
+          "y": 511,
+          "signal": "bcSpeed",
+          "min": 0,
+          "max": 120,
+          "red": 2,
+          "tone": "blue"
+        },
+        {
+          "y": 511,
+          "signal": "bcKm",
+          "min": 0,
+          "max": 800,
+          "red": 2,
+          "tone": "blue"
+        }
+      ],
+      "seg": 22,
+      "div": -1,
+      "toggle": "viewSel=conso&!mapUp",
+      "conn": 3
+    },
+    {
       "id": "xb_t_pFL",
       "type": "text",
       "z": 5,
@@ -2247,7 +2570,7 @@
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
       "tyreBy": "FL",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_tFL",
@@ -2263,7 +2586,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_pFR",
@@ -2280,7 +2603,7 @@
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
       "tyreBy": "FR",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_tFR",
@@ -2296,7 +2619,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_pRL",
@@ -2313,7 +2636,7 @@
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
       "tyreBy": "RL",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_tRL",
@@ -2329,7 +2652,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_pRR",
@@ -2346,7 +2669,7 @@
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
       "tyreBy": "RR",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_t_tRR",
@@ -2362,7 +2685,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&!mapUp",
       "sheet": "xs_t",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_card_t",
@@ -2415,7 +2738,7 @@
       "w": 180,
       "h": 180,
       "toggle": "viewSel=drive&driveSport&!mapUp",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_dgside",
@@ -2626,7 +2949,7 @@
       "seg": 3,
       "div": 3,
       "toggle": "viewSel=drive&!driveSport&!mapUp",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_boost",
@@ -2642,7 +2965,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_boost_unit",
@@ -2658,7 +2981,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_boost_ic",
@@ -2672,7 +2995,7 @@
       "color": "fg",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_oil",
@@ -2689,7 +3012,7 @@
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sl",
       "tempBy": "oil",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_oil_unit",
@@ -2705,7 +3028,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_oil_ic",
@@ -2720,7 +3043,7 @@
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sl",
       "tempBy": "oil",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_cool",
@@ -2737,7 +3060,7 @@
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sr",
       "tempBy": "coolant",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smg_cool_unit",
@@ -2753,7 +3076,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smg_cool_ic",
@@ -2768,7 +3091,7 @@
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sr",
       "tempBy": "coolant",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smg_out",
@@ -2785,7 +3108,7 @@
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sr",
       "iceBy": true,
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smg_out_unit",
@@ -2801,7 +3124,7 @@
       "align": "center",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smg_out_ic",
@@ -2815,7 +3138,7 @@
       "color": "fg",
       "toggle": "viewSel=gauges&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smg_ringl",
@@ -2866,7 +3189,7 @@
       "seg": 22,
       "div": -1,
       "toggle": "viewSel=gauges&mapUp",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smg_ringr",
@@ -2917,7 +3240,7 @@
       "seg": 22,
       "div": -1,
       "toggle": "viewSel=gauges&mapUp",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_batt",
@@ -2933,7 +3256,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_batt_unit",
@@ -2949,7 +3272,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_batt_ic",
@@ -2963,7 +3286,7 @@
       "color": "fg",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_erange",
@@ -2979,7 +3302,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_erange_unit",
@@ -2995,7 +3318,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_erange_ic",
@@ -3009,7 +3332,7 @@
       "color": "fg",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_sme_epow",
@@ -3025,7 +3348,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_sme_epow_unit",
@@ -3041,7 +3364,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_sme_epow_ic",
@@ -3055,7 +3378,7 @@
       "color": "fg",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_sme_erec",
@@ -3071,7 +3394,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_sme_erec_unit",
@@ -3087,7 +3410,7 @@
       "align": "center",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_sme_erec_ic",
@@ -3101,7 +3424,7 @@
       "color": "fg",
       "toggle": "viewSel=electric&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_sme_ringl",
@@ -3220,7 +3543,7 @@
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sl",
       "tyreBy": "FL",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smt_tFL",
@@ -3236,7 +3559,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smt_icFL",
@@ -3250,7 +3573,7 @@
       "color": "dim",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smt_pRL",
@@ -3267,7 +3590,7 @@
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sl",
       "tyreBy": "RL",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smt_tRL",
@@ -3283,7 +3606,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smt_icRL",
@@ -3297,7 +3620,7 @@
       "color": "dim",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smt_pFR",
@@ -3314,7 +3637,7 @@
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sr",
       "tyreBy": "FR",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smt_tFR",
@@ -3330,7 +3653,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smt_icFR",
@@ -3344,7 +3667,7 @@
       "color": "dim",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smt_pRR",
@@ -3361,7 +3684,7 @@
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sr",
       "tyreBy": "RR",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smt_tRR",
@@ -3377,7 +3700,7 @@
       "align": "center",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smt_icRR",
@@ -3391,7 +3714,7 @@
       "color": "dim",
       "toggle": "viewSel=tyres&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smt_ringl",
@@ -3513,7 +3836,7 @@
       "align": "center",
       "toggle": "viewSel=drive&driveSport&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smdfwd",
@@ -3529,7 +3852,7 @@
       "align": "center",
       "toggle": "viewSel=drive&driveSport&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smdr_engine_ic",
@@ -3543,7 +3866,7 @@
       "color": "fg",
       "toggle": "viewSel=drive&!driveSport&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smdr_chassis_ic",
@@ -3557,7 +3880,7 @@
       "color": "fg",
       "toggle": "viewSel=drive&!driveSport&mapUp",
       "sheet": "xs_sl",
-      "conn": 3
+      "conn": 2
     },
     {
       "id": "xb_smdr_steering_ic",
@@ -3571,7 +3894,7 @@
       "color": "fg",
       "toggle": "viewSel=drive&!driveSport&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smdr_gearbox_ic",
@@ -3585,7 +3908,7 @@
       "color": "fg",
       "toggle": "viewSel=drive&!driveSport&mapUp",
       "sheet": "xs_sr",
-      "conn": 2
+      "conn": 3
     },
     {
       "id": "xb_smdr_ringl",
