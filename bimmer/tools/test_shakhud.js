@@ -80,7 +80,9 @@ check('the shader: one bent bar, ticks and the hybrid colour, and the engine wir
     const a = hud.indexOf("w.type === 'mstyle') {"), b = hud.indexOf("w.type === 'lights') {", a);
     const upd = hud.indexOf("} else if (w.type === 'mstyle') {", hud.indexOf('_update'));
     const wired = hud.slice(a, b) + hud.slice(upd, upd + 1200);
-    decl.forEach((u) => assert(wired.indexOf("'" + u + "'") >= 0, u + ' is never set'));
+    // (u_fade, the fade factor every shader has since 0.24.6, is set for every effect where the layer is made, not in this type's own lines)
+    decl.filter((u) => u !== 'u_fade').forEach((u) => assert(wired.indexOf("'" + u + "'") >= 0, u + ' is never set'));
+    assert(decl.indexOf('u_fade') >= 0 && /c\.uniform\(ref, 'u_fade', \[a0 === 0 \? 0 : 1\]\)/.test(hud), 'the fade factor is set when an effect layer is made');
     assert(/mstyle: \['pts', 'bar'\]/.test(fs.readFileSync(path.join(root, 'shared', 'layouts.js'), 'utf8')));
 });
 

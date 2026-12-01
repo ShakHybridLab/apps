@@ -337,12 +337,26 @@ const FADE_OUT_MS = 240 * TRANS_SLOW;
 const FADE_IN_MS = 450 * TRANS_SLOW;
 const SHOW_MS = 900 * TRANS_SLOW;
 const GEO_MS = 850 * TRANS_SLOW;
-const GLIDE_OUT_MS = 420 * TRANS_SLOW;   // the map going: its texts glide back toward their places as they fade, before the window closes     // the map's window opening (closing: 0.75 of it) and, with it, the texts and gauges gliding to their places beside the map (_glideOf)     // the map window closes when Maps on Cluster's status file has been unreadable this long (_mapStalled)
+const GLIDE_OUT_MS = 420 * TRANS_SLOW;
+// A view (the BC button) or the danger alert on a service that takes dozens of layers (_modern): the old and the new cross, the new starts to
+// show at the press itself (owner, 1 Dec 2026: "quand j'appuie sur BC c'est un peu lent, il y a de la latence"; before, the old faded out for
+// FADE_OUT_MS, then the theme was made again, then the new faded in: half a second before anything new showed).
+const CROSS_OUT_MS = 200 * TRANS_SLOW;
+const CROSS_IN_MS = 300 * TRANS_SLOW;   // the map going: its texts glide back toward their places as they fade, before the window closes     // the map's window opening (closing: 0.75 of it) and, with it, the texts and gauges gliding to their places beside the map (_glideOf)     // the map window closes when Maps on Cluster's status file has been unreadable this long (_mapStalled)
 // The link from the head unit to the cluster is one for every app, and "too much upload makes the cluster drop scenes" (cluster-render's README,
 // "Upload budget": the status line's "BMW a lâché le thème" is that, E_FETCH_STATUS_REMOVED). The phone's map is a video on that link. While the
 // theme shows, its backdrop asks cluster-render to write the other apps' videos at most this many times a second (a layer's "others_fps",
 // PROTOCOL.md "Bandwidth for a layer": 15 is the least, half the 30 a map is made at); the setting "mapFps" picks it, "off" asks nothing.
 const MAP_FPS = { 15: 15, 20: 20, 30: 30 };
+// cluster-render draws 64 layers a client and 96 in all since its 0.4.2 (7 Nov 2026; 8 and 32 before, what LAYER_BUDGET and MAX_CONN were made
+// for). A service that says it knows "others_fps" (0.8.0 and later) is one of those: _modern. For it the texts are packed in tight sheets: a
+// sheet's first write to the cluster is its whole box (cluster-render layer.cpp: "a new buffer holds nothing yet"), and the layouts' sheets,
+// grouped to save layers, were two thirds empty: 1.9 to 3.1 MB a theme sent whole at the start, at each change of theme and each time the
+// cluster drops the theme and takes it back, when it is the upload itself that makes the cluster drop it.
+const TIGHT_WASTE = Number(process.env.HUD_TIGHT_WASTE) || 2.5;      // a sheet's box at most this many times what its texts cover
+const TIGHT_FREE_PX = 12000;     // ... a box this small is never split further
+const TIGHT_MAX = 48;            // layers of a theme at most (the service's 64 a client, one connection could hold them all)
+const MODERN_BUDGET = 48;        // layers a connection of ours may hold on such a service
 const SHEET_POOL_BYTES = 6 * 1024 * 1024;   // the sheets' fill buffers kept from one rebuild to the next (_sheetBuf)
 const PIXEL_BYTES = 16 * 1024 * 1024;   // cluster-render's pixel memory for every app's images together (CompositorLimits.pixel_bytes)
 const SHEET_AREA_FRAC = 4;       // the first sheet size limit: 1/4 of the target area (see the header)
@@ -646,6 +660,7 @@ class HudApp {
         this.layerStates = new Map();    // "<conn>:<ref>" -> { state, reason, since, long } from cluster-render
         this.alpha = new Map();          // "<conn>:<ref>" -> the opacity a layer was last given (the transitions; absent: 1)
         this.fades = new Map();          // "<conn>:<ref>" -> a fade on its way { c, ref, from, to, t0, dur } (_fadeTo, _fadeStep)
+        this.fadeless = new Set();       // "<conn>:<ref>" of the effect layers whose shader has no fade factor (M Blade's backdrop, the calibration swatch)
         this.glides = new Map();         // "<conn>:<ref>" -> a layer gliding to its place beside the map (or back) { c, ref, x, y, dx, dy, at } (_glideOf, _glideStep)
         this.geoAnim = null;             // the map window opening or closing, the Circuit dial sliding: { t0, dur, open } (_geoF)
         this.stallTimers = new Map();    // "<conn>:<ref>" -> timer: warns if the layer is still stalled after STALL_WARN_MS
@@ -1211,6 +1226,13 @@ class HudApp {
             this._statusSoon();
         });
         on('stalled', (why) => { this.log.warn('cluster-render connection' + tag + ' stalled (' + why + '): connecting again'); this._gap('connection stalled, made again' + tag + ' (' + why + ')'); this._statusSoon(); });
+        on('hosting', (target, into, state, reason) => {
+            if (ci !== 0 || target !== 'map') return;
+            const was = this.hosting && this.hosting.state + '|' + this.hosting.reason;
+            this.hosting = { state, reason: reason || '' };
+            if (was !== state + '|' + (reason || '')) this.log.info('map host ' + state + (reason ? ': ' + reason : ''));
+            this._statusSoon();
+        });
         on('budget', (capKb, maxKb, reason) => { this.budget = { cap: capKb, max: maxKb }; this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'); });
         on('status', (text) => {
             this.log.info('cluster-render status: ' + text);
@@ -1484,7 +1506,7 @@ class HudApp {
         this.ci.publish(ownFresh && !this.car.data().demo ? this.hvSoc : null);
         this.ci.wantPower(this.target === 'panel' && this.started && this.powerLayout && !!this.ctx.settings.item('sportPower') && this.ctx.settings.get('sportPower') !== false);
         if (this.powerLayout && this._powerKey() !== this.powerShown) this._rebuild();      // the hold of _powerHeld ran out: the boost takes its place back
-        const shows = this.target === 'panel' && this.started && !!this.activeName && this.activeName !== 'off' && !this.screen.yielded;
+        const shows = this._shows();
         // the centre window: open while Cluster Centre / Cluster Info ask for it (and for a few seconds after), if this
         // theme has one and the setting allows; the layout is rebuilt with the window cut or filled
         const allowed = shows && !!this.windowRect && this.setting('centreWindow') !== false;
@@ -1505,6 +1527,7 @@ class HudApp {
         // fetching our picture). Behind a closed window the map is hidden by the theme either way.
         const place = shows && this.mapPlace && !!this.windowRect && !!this.waze && this.ctx.settings.get('mapInTheme') === true;
         this.mapWin.set(place ? this.windowRect : null);
+        this._guard('map host', () => this._mapHost(shows));
         // on the HUD: where the layout shown leaves room for Cluster Info's panel (it would sit on the readouts otherwise)
         if (this.target === 'hud') this.ci.markLayout(this.started && !!this.activeName && this.activeName !== 'off' && !this.claimBy, this._panelRoom());
     }
@@ -1607,6 +1630,7 @@ class HudApp {
         this.speedLimit.stop();
         try { this.ci.markTheme(false); this.ci.markLayout(false); this.ci.stop(); } catch (e) { /* exiting anyway */ }
         try { this.mapWin.release(); } catch (e) { /* exiting anyway */ }
+        try { if (this.mapHosted && this.client) this.client.unhost('panel', 'map'); this.mapHosted = null; } catch (e) { /* exiting anyway */ }
         clearInterval(this.claimTimer);
         clearTimeout(this.statusAskT);
         clearTimeout(this.rebuildT); this.rebuildT = null;
@@ -1908,7 +1932,8 @@ class HudApp {
 
     _status() {
         // the Waze map's state rides along while that setting is on (and redraws the page's Map tab when it changes)
-        const s = this.statusText() + (this.waze && this.setting('mapInTheme') === true ? '; Map: ' + this.waze.info().text + (this.heldFps ? ' (' + this.heldFps + '/s)' : '') : '');
+        const s = this.statusText() + (this.waze && this.setting('mapInTheme') === true ? '; Map: ' + this.waze.info().text + (this.heldFps ? ' (' + this.heldFps + '/s)' : '')
+            + (this.mapHosted ? (this.hosting && this.hosting.state === 'live' ? ' [hosted]' : ' [host waiting]') : '') : '');
         if (s === this.lastStatus) return;
         this.lastStatus = s;
         this.statusListeners.forEach((fn) => { try { fn(s); } catch (e) { this.log.warn('status listener: ' + e); } });
@@ -2783,6 +2808,11 @@ class HudApp {
     _rebuildSoft(kind) {
         const re = kind === 'map' ? /mapUp|powerOpen|powerShut/ : kind === 'view' ? /viewSel|driveSport/ : /danger/;
         if (!this.started || !this.client.ready || !this.live || !this.live.size || this.activeName === 'off' || this._layoutName() !== this.activeName) { this._rebuild(); return; }
+        if (kind !== 'map' && this._dozens() && !this.softT) {
+            this.crossing = true; this.fadeNew = true;
+            try { this._rebuild(true); } finally { this.crossing = false; this.fadeNew = false; }
+            return;
+        }
         if (this.softT) {
             // one already on its way (it reads the state when it runs): what this change touches fades out in the time that is left, so a view
             // and the map changing together do not leave one of the two to go at a stroke
@@ -2805,6 +2835,68 @@ class HudApp {
         if (!n) { go(); return; }
         this.softDue = now + out + 10;
         this.softT = setTimeout(() => this._guard('soft rebuild', go), out + 10);
+    }
+
+    /** A cluster-render that takes dozens of layers (0.4.2 and later, told from a 0.8.0 one's hello: TIGHT_WASTE). The cluster panel only. */
+    _modern() { return this.target === 'panel' && this._dozens(); }
+    /** The service takes dozens of layers a client (the cluster or the HUD): an old view or alert may stay while the new one comes (a crossing). */
+    _dozens() { return !!this.client && this.client.othersFps === true && process.env.HUD_LEGACY !== '1'; }
+    _budget() { return this._modern() ? MODERN_BUDGET : LAYER_BUDGET; }
+
+    /** The theme is on the cluster now (started, a layout showing, no other app holding the screen). */
+    _shows() { return this.target === 'panel' && this.started === true && !!this.activeName && this.activeName !== 'off' && !(this.screen && this.screen.yielded); }
+
+    /**
+     * The phone's map placed by cluster-render itself, in the theme's own scene ("Hosting from layers", cluster-render after 0.8.1 with
+     * waze-on-cluster 0.14 and later; the hello says host_layers 1): the theme's layers host the target "map" at the window, the part of the
+     * picture that has the window's shape, drawn under the backdrop and seen through its window. The map then has no slot of its own on the
+     * cluster to take and lose beside ours, and with the window closed (the BC button, a theme that shows no map now) it is shown nowhere and
+     * not sent at all (hide, host_hide 1): before, it was uploaded behind the closed theme, on the link whose load makes the cluster drop
+     * scenes (MAP_FPS). Only where the service takes it and the setting "mapHost" is on; the window file (map_window.js) is written as
+     * before for a Maps on Cluster that reads it and follows no host. Called twice a second (_shareWithClusterInfo).
+     */
+    _mapHost(shows) {
+        const c = this.client;
+        if (this.target !== 'panel' || !c || typeof c.host !== 'function' || !this.ctx || !this.ctx.settings) return;
+        const it = this.ctx.settings.item('mapHost');
+        const want = shows && c.hostLayers === true && !!it && this.setting('mapHost') !== false && this.mapLayout && !!this.windowRect && !!this.waze
+            && this.ctx.settings.get('mapInTheme') === true;
+        if (!want) {
+            if (this.mapHosted) { c.unhost('panel', 'map'); this.mapHosted = null; this.hosting = null; this.log.info('map host: ended (the map back on its own slot)'); }
+            return;
+        }
+        const h = HudApp.hostRect(this.windowRect, this.mapPlace === true, c.mapSize);
+        if (!h) return;
+        // shown while the layout is built with its window open (till the theme is made again without it: a map going is still there while its
+        // texts glide away); else hidden (nothing of it drawn or sent)
+        h.shown = this.mapShown === true;
+        h.hide = !h.shown;
+        h.target = 'map';
+        const key = JSON.stringify(h);
+        if (key === this.mapHosted) return;
+        this.mapHosted = key;
+        c.host('panel', h);
+        this.log.info('map host: panel ' + [h.x, h.y, h.w, h.h].join(' ') + ' from ' + [h.src_x, h.src_y, h.src_w, h.src_h].join(' ') + (h.shown ? ', shown' : ', hidden'));
+    }
+
+    /**
+     * Where the theme hosts the map and which part of its picture (size [w, h], 1088 x 480 on iDrive 7): { x, y, w, h, src_x, src_y, src_w,
+     * src_h }, or null (a window under 64 x 32, which the service refuses). A window the layout places itself ("mapPlace": M, M Blade, Shak,
+     * Circuit): the middle part of the picture with the window's shape, as much of it as fits. A window cut in the cluster's own map slot
+     * (Sport, Navi: x 416, y 120): the part of the picture that lies behind it there, pixel for pixel, as before.
+     */
+    static hostRect(win, placed, size) {
+        const MW = size && size[0] > 0 ? size[0] : 1088, MH = size && size[1] > 0 ? size[1] : 480;
+        if (!win || !(win.w >= 64 && win.h >= 32)) return null;
+        const r = { x: Math.round(win.x), y: Math.round(win.y), w: Math.round(win.w), h: Math.round(win.h) };
+        const SX = 416, SY = 120;
+        if (!placed && r.x >= SX && r.y >= SY && r.x + r.w <= SX + MW && r.y + r.h <= SY + MH) {
+            return Object.assign(r, { src_x: r.x - SX, src_y: r.y - SY, src_w: r.w, src_h: r.h });
+        }
+        let sw = MW, sh = Math.round(MW * r.h / r.w);
+        if (sh > MH) { sh = MH; sw = Math.round(MH * r.w / r.h); }
+        sw = Math.max(64, Math.min(MW, sw)); sh = Math.max(32, Math.min(MH, sh));
+        return Object.assign(r, { src_x: Math.round((MW - sw) / 2), src_y: Math.round((MH - sh) / 2), src_w: sw, src_h: sh });
     }
 
     /** The rate the other apps' videos are held to while the theme shows (MAP_FPS), 0 for none: the cluster panel only, a service that knows it. */
@@ -2841,12 +2933,18 @@ class HudApp {
 
     _fadeStep(now) {
         for (const [key, f] of this.fades) {
-            if (typeof f.c.has === 'function' && !f.c.has(f.ref)) { this.fades.delete(key); this.alpha.delete(key); continue; }
+            if (typeof f.c.has === 'function' && !f.c.has(f.ref)) { this.fades.delete(key); this.alpha.delete(key); this.fadeless.delete(key); continue; }
             const t = Math.max(0, Math.min(1, (now - f.t0) / f.dur)), e = t * t * (3 - 2 * t);
             const v = Math.round((f.from + (f.to - f.from) * e) * 100) / 100;
-            if (v !== this.alpha.get(key)) { f.c.set(f.ref, { opacity: v }); this.alpha.set(key, v); }
-            if (t >= 1) this.fades.delete(key);
+            if (v !== this.alpha.get(key)) { this._alphaSend(key, f.c, f.ref, v); this.alpha.set(key, v); }
+            if (t >= 1) { if (f.drop) this._dropNow(key, f.c, f.ref); else this.fades.delete(key); }
         }
+    }
+
+    /** A layer's opacity to the service: an image's own "opacity"; an effect's "u_fade" (cluster-render fades images only, shaders.js fadeable). */
+    _alphaSend(key, c, ref, v) {
+        if (typeof c.kindOf === 'function' && c.kindOf(ref) === 'effect') { if (!this.fadeless.has(key)) c.uniform(ref, 'u_fade', [v]); }
+        else c.set(ref, { opacity: v });
     }
 
     /** The opacity a layer is made with in this rebuild: 0 to fade in (the first showing: every layer; a transition: the layers under half the panel). */
@@ -2979,7 +3077,7 @@ class HudApp {
             // the fade in of what was made (or faded out) in this rebuild; during the dial's slide, after it
             if (this.live) {
                 // (the map going: its texts have just glided back to these places, the new ones come in as the window starts closing)
-                const dur = this.showFade ? SHOW_MS : FADE_IN_MS, delay = this.showFade ? 0 : this.geoAnim ? Math.round(this.geoAnim.dur * (this.geoAnim.open ? 0.6 : 0.15)) : 0;
+                const dur = this.showFade ? SHOW_MS : this.crossing ? CROSS_IN_MS : FADE_IN_MS, delay = this.showFade ? 0 : this.geoAnim ? Math.round(this.geoAnim.dur * (this.geoAnim.open ? 0.6 : 0.15)) : 0;
                 // a layer gliding beside the map shows as it sets off (over the first 40 % of its way); the others once the window is mostly open
                 this.live.forEach((l, key) => {
                     if (!this.alpha.has(key) || this.alpha.get(key) >= 1) return;
@@ -2990,6 +3088,8 @@ class HudApp {
                 });
             }
             this.showFade = false;
+            // the map's host follows the window in the same write (it is looked at again twice a second, _shareWithClusterInfo)
+            this._guard('map host', () => this._mapHost(this._shows()));
             // the values of now go out with the layers (a layer kept through the rebuild had its uniforms set to their starting values just above: sent
             // apart, the rev bar would fall to 0 for a frame)
             const t0 = Date.now();
@@ -3038,7 +3138,7 @@ class HudApp {
             this._wazeWant();
             this.problem = null; this.layoutTheme = null; this.needsBoost = false; this.needsIntake = false; this.needsHv = false; this.needsFuel = false;
             this.log.info('off: nothing drawn, BMW\'s own ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' shows');
-            this._dropOld();
+            this._dropDying(); this._dropOld();
             return;
         }
         let layout;
@@ -3046,7 +3146,7 @@ class HudApp {
             this.problem = e.message;
             this.log.warn('layout "' + name + '" unusable (' + e.message + '); showing nothing');
             this._wazeWant();
-            this._dropOld();
+            this._dropDying(); this._dropOld();
             return;
         }
         this.problem = null;
@@ -3074,7 +3174,7 @@ class HudApp {
             const from = this.geoAnim && isNum(this.mapKNow) ? this.mapKNow : (wasMap ? 1 : 0), to = this.mapShown ? 1 : 0;
             const dur = Math.round((this.mapShown ? GEO_MS : GEO_MS * 0.75) * Math.max(0.4, Math.abs(to - from)));
             this.geoAnim = { t0: Date.now(), dur, open: this.mapShown, from, to }; this.mapKNow = from;
-        } else if (wasName !== name) { this.geoAnim = null; this.glides.clear(); }      // another theme: nothing of the one before is on its way
+        } else if (wasName !== name) { this.geoAnim = null; this.glides.clear(); this._dropDying(); }      // another theme: nothing of the one before is on its way
         this.layoutSlots = layout.slots || [];
         this.layoutTheme = layout.theme && THEMES[layout.theme] ? layout.theme : null;
         this.runUp = layout.runUp !== false;
@@ -3126,7 +3226,7 @@ class HudApp {
         // in that order: within a class and z, cluster-render puts the newer layer on top. Small sheets
         // first; a bigger limit only when the layer budget needs it (see the header).
         const area = this.size[0] * this.size[1];
-        const over = (p) => this._connCounts(p).some((k) => k > LAYER_BUDGET);
+        const over = (p) => this._connCounts(p).some((k) => k > this._budget());
         // a layout's "packWaste" (the Nov 7 2026 themes): a widget joins a sheet only while the sheet's box stays within
         // that many times its members' own area, so far-apart readouts don't share one mostly empty sheet (pixel
         // memory); relaxed along with the size limit when the layer budget needs it. Without it: the size limit only.
@@ -3142,7 +3242,7 @@ class HudApp {
             covers.forEach((w) => {
                 let ci = 0;
                 for (let i = 1; i < MAX_CONN; i++) if ((used[i] || 0) < (used[ci] || 0)) ci = i;
-                if (before[w.id] !== undefined && (used[before[w.id]] || 0) < LAYER_BUDGET) ci = before[w.id];
+                if (before[w.id] !== undefined && (used[before[w.id]] || 0) < this._budget()) ci = before[w.id];
                 w.conn = ci; used[ci] = (used[ci] || 0) + 1;
             });
         }
@@ -3181,7 +3281,7 @@ class HudApp {
             (maxPx === Infinity ? 'unlimited' : maxPx + ' px') + ', ' + kept + ' layers kept from before, whole-sheet writes ' + bytes + ' bytes, pixel memory ' + mib(px) + ' of 16 MiB' +
             (atlasBytes ? ' (' + this.atlases.size + ' glyph atlas' + (this.atlases.size > 1 ? 'es' : '') + ' ' + mib(atlasBytes) + ')' : ''));
         counts.forEach((k, ci) => {
-            if (k > LAYER_BUDGET) this.log.warn('layout "' + layout.name + '" needs ' + k + ' layers on connection ' + (ci + 1) + ', cluster-render draws at most ' + LAYER_BUDGET + ' per connection');
+            if (k > this._budget()) this.log.warn('layout "' + layout.name + '" needs ' + k + ' layers on connection ' + (ci + 1) + ', cluster-render draws at most ' + this._budget() + ' per connection');
         });
         if (px > PIXEL_BYTES) this.log.warn('layout "' + layout.name + '" needs ' + mib(px) + ' of pixel memory; cluster-render has 16 MiB for every app together (each image counts twice)');
         this.statusAskT = setTimeout(() => { this.statusAskT = null; this._guard('status request', () => this.client.status()); }, STATUS_ASK_MS);
@@ -3191,7 +3291,27 @@ class HudApp {
     _dropOld() {
         const old = this.oldLayers;
         this.oldLayers = null;
-        if (old) old.forEach((l, key) => { l.c.drop(l.ref); this.alpha.delete(key); this.fades.delete(key); this.glides.delete(key); });
+        if (old) old.forEach((l, key) => {
+            // a crossing (CROSS_OUT_MS): what goes fades out over the new before it is dropped (_fadeStep drops it); a whole-panel layer, one
+            // already invisible or one whose shader cannot fade goes at once
+            const a = this.alpha.has(key) ? this.alpha.get(key) : 1;
+            if (this.crossing && !l.full && a > 0 && !this.fadeless.has(key) && (typeof l.c.has !== 'function' || l.c.has(l.ref))) {
+                this._fadeTo(key, l.c, l.ref, 0, Math.round(CROSS_OUT_MS * a), 0);
+                const f = this.fades.get(key);
+                if (f) { f.drop = true; this.glides.delete(key); return; }
+            }
+            this._dropNow(key, l.c, l.ref);
+        });
+    }
+
+    _dropNow(key, c, ref) {
+        try { c.drop(ref); } catch (e) { /* a connection gone meanwhile */ }
+        this.alpha.delete(key); this.fades.delete(key); this.glides.delete(key); this.fadeless.delete(key);
+    }
+
+    /** What is still fading out to be dropped (a crossing) goes now: another theme comes, or none. */
+    _dropDying() {
+        for (const [key, f] of this.fades) if (f.drop) this._dropNow(key, f.c, f.ref);
     }
 
     /**
@@ -3250,11 +3370,11 @@ class HudApp {
         for (let guard = 0; guard < 64; guard++) {
             const counts = this._connCounts(plan);
             while (counts.length < MAX_CONN) counts.push(0);
-            const from = counts.findIndex((k) => k > LAYER_BUDGET);
+            const from = counts.findIndex((k) => k > this._budget());
             if (from < 0) return;
             let to = 0;
             counts.forEach((k, i) => { if (k < counts[to]) to = i; });
-            if (counts[to] >= LAYER_BUDGET) return;
+            if (counts[to] >= this._budget()) return;
             const moved = plan.filter((e) => e.kind === 'sheet' && e.conn === from).sort((a, b) => a.w * a.h - b.w * b.h)[0];
             if (!moved) return;
             moved.conn = to;
@@ -3271,6 +3391,14 @@ class HudApp {
      * at the end.
      */
     _plan(widgets, maxPx, waste) {
+        // tight sheets for a service that takes dozens of layers (_modern); the layout's own grouping when that would make more than TIGHT_MAX layers
+        if (this._modern()) {
+            const p = this._planWith(widgets, maxPx, waste, true);
+            if (p.length <= TIGHT_MAX) return p;
+        }
+        return this._planWith(widgets, maxPx, waste, false);
+    }
+    _planWith(widgets, maxPx, waste, tight) {
         if (!isNum(waste)) waste = Infinity;
         const plan = [];
         const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -3300,14 +3428,19 @@ class HudApp {
                 if (e.klass !== klass || e.z !== z || e.conn !== conn) return;
                 if (e.kind === 'layer' ? hit(e.w, w) : e.members.some((m) => hit(m, w))) after = i;
             });
-            let sheet = null, box = null;
-            for (let i = after + 1; i < plan.length && !sheet; i++) {
+            let sheet = null, box = null, grow = Infinity;
+            for (let i = after + 1; i < plan.length && (tight || !sheet); i++) {
                 const s = plan[i];
                 if (s.kind !== 'sheet' || s.klass !== klass || s.z !== z || s.conn !== conn || (s.key || null) !== key) continue;
                 const u = union(s, w);
                 if (this._avoid && hit(u, this._avoid)) continue;      // a sheet's box must not cover the gear letter's hole
                 const own = s.members.reduce((a, m) => a + m.w * m.h, 0) + w.w * w.h;
-                if (key || (u.w * u.h <= maxPx && u.w * u.h <= waste * own)) { sheet = s; box = u; }
+                if (tight) {
+                    // a tight sheet: the widget joins the one it makes grow the least, and only while the box stays within TIGHT_WASTE times
+                    // what its texts cover (or small anyway); else a sheet of its own
+                    const g = u.w * u.h - s.w * s.h;
+                    if ((u.w * u.h <= TIGHT_FREE_PX || u.w * u.h <= TIGHT_WASTE * own) && g < grow) { sheet = s; box = u; grow = g; }
+                } else if (key || (u.w * u.h <= maxPx && u.w * u.h <= waste * own)) { sheet = s; box = u; }
             }
             if (!sheet) { sheet = { kind: 'sheet', key, klass, z, conn, x: w.x, y: w.y, w: w.w, h: w.h, members: [], ref: 0, c: null, ci: conn, buf: null }; plan.push(sheet); }
             else { sheet.x = box.x; sheet.y = box.y; sheet.w = box.w; sheet.h = box.h; }
@@ -3440,6 +3573,11 @@ class HudApp {
             else if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, base));
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : w.type === 'shiftlight' && w.style === 'pills' ? shaders.shiftpills : shaders.accented(w.type, this.accentHue) }, base));
             if (ref && this.live) this.live.set(this._connOf(w) + ':' + ref, { c, ref, sig: this.reuseSig, id: w.id, full, dyn: w.toggle || '', ids: [w.id], x: r.x, y: r.y, w: r.w, h: r.h });
+            // an effect's own fade factor (shaders.js fadeable): 1, or 0 for a layer made to fade in; a kept layer keeps the one it has
+            if (ref && !IMAGE_TYPES[w.type]) {
+                const can = w.type !== 'swatch' && shaders.fades(w.type === 'shiftlight' && w.style === 'pills' ? 'shiftpills' : w.type), fk = this._connOf(w) + ':' + ref;
+                if (!can) this.fadeless.add(fk); else { this.fadeless.delete(fk); if (!keep) c.uniform(ref, 'u_fade', [a0 === 0 ? 0 : 1]); }
+            }
             if (ref && a0 === 0) this.alpha.set(this._connOf(w) + ':' + ref, 0);
             if (ref && gl) this._glide(this._connOf(w) + ':' + ref, c, ref, r.x - gl[0], r.y - gl[1], r.x, r.y, this.geoAnim.t0, this.geoAnim.dur);
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }

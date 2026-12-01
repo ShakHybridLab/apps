@@ -161,6 +161,7 @@ class ClusterRender extends EventEmitter {
         this.timer = null;
         this.layers = new Map();     /* ref -> { kind, opts, uniforms, parts, binds, anims, image, dirty, whole } */
         this.nextRef = 1;
+        this.hosts = new Map();      /* "<into>|<target>" -> the host message wanted (host()) */
         this.pxSent = 0;             /* bytes of pictures written to the service since the start */
         this.pendingFrames = new Map();   /* ref -> frame message waiting for the socket */
         this.blocked = false;
@@ -311,6 +312,13 @@ class ClusterRender extends EventEmitter {
             this.targets = ev.targets;
             /* What this service knows (PROTOCOL.md "hello"): a layer's others_fps only where it says so. */
             this.othersFps = ev.others_fps === 1;
+            /* "Hosting from layers": a theme's layers place another target's picture (the phone's map) in their own scene; `hide` shows it
+             * nowhere. The hosts wanted are sent (again) once the service says it takes them. */
+            this.hostLayers = ev.host_layers === 1;
+            this.hostHide = ev.host_hide === 1;
+            const map = /(?:^|,)map:(\d+)x(\d+)/.exec(String(ev.targets || ''));
+            this.mapSize = map ? [Number(map[1]), Number(map[2])] : null;
+            if (this.hostLayers) this.hosts.forEach((h) => this._send(this._hostMsg(h.into, h.w)));
             this.ready = true;
             this.backoff = 0;
             if (this.helloTimer) clearTimeout(this.helloTimer);
@@ -327,12 +335,16 @@ class ClusterRender extends EventEmitter {
             if (ev.state === 'shown') delete this.notShown[ev.target]; else this.notShown[ev.target] = true;
             if (!this._waitTarget()) { this.asked = []; this.pingAt = Date.now(); this.stallAt = 0; }
             this.emit('target', ev.target, ev.state, ev.holder, ev.reason, ev.guide_disabled === 1);
+        } else if (ev.ev === 'hosting') {
+            this.emit('hosting', ev.target, ev.into, ev.state, ev.reason, ev.by);
         } else if (ev.ev === 'budget') {
             this.emit('budget', ev.cap_kb_per_s, ev.max_kb_per_s, ev.reason);
         } else if (ev.ev === 'error') {
             // a layer or an asset the service refused does not exist there: forgotten here too, so nothing more goes out for it (its uniforms and
             // pixels, a drop the service would refuse again, a replay after a reconnect) and the app sees it is not there (has())
             if ((ev.op === 'layer' || ev.op === 'asset') && this.layers.has(ev.ref)) { this.layers.delete(ev.ref); this.pendingFrames.delete(ev.ref); }
+            /* a refused host is ended on the service: forgotten here too (PROTOCOL.md "Hosting from layers", End) */
+            if (ev.op === 'host' && ev.into && ev.target) this.hosts.delete(ev.into + '|' + ev.target);
             this.emit('refused', ev.op, ev.ref, ev.reason);
         } else if (ev.ev === 'status') {
             /* the answers come in the order asked: our pings (see _watch) are not passed on */
@@ -627,6 +639,30 @@ class ClusterRender extends EventEmitter {
 
     /** The layer or asset is held here (made and not dropped, nor refused by the service). */
     has(ref) { return this.layers.has(ref); }
+    /* This client's layers on `into` host the target o.target at x, y, w, h (the part src_x, src_y, src_w, src_h of its picture), shown or,
+     * with shown false and hide true, shown nowhere (PROTOCOL.md "Hosting from layers"). Sent again only when something changed; kept for a
+     * reconnect. Nothing is sent to a service that does not take it. Returns whether the service takes it. */
+    host(into, o) {
+        const w = { target: o.target, x: o.x, y: o.y, w: o.w, h: o.h, src_x: o.src_x, src_y: o.src_y, src_w: o.src_w, src_h: o.src_h, shown: o.shown !== false, hide: !!o.hide };
+        const key = into + '|' + o.target, was = this.hosts.get(key);
+        if (was && JSON.stringify(was.w) === JSON.stringify(w)) return this.hostLayers === true;
+        this.hosts.set(key, { into: into, w: w });
+        if (this.hostLayers === true) this._send(this._hostMsg(into, w));
+        return this.hostLayers === true;
+    }
+    /* (`hide` only to a service whose hello has host_hide 1: an older one puts a host with shown 0 back on its own target) */
+    _hostMsg(into, w) {
+        const m = { op: 'host', into: into, target: w.target, x: w.x, y: w.y, w: w.w, h: w.h, src_x: w.src_x, src_y: w.src_y, src_w: w.src_w, src_h: w.src_h, shown: flag(w.shown) };
+        if (w.hide && !w.shown && this.hostHide) m.hide = 1;
+        return m;
+    }
+    unhost(into, target) {
+        if (!this.hosts.delete(into + '|' + target)) return;
+        if (this.hostLayers === true) this._send({ op: 'unhost', into: into, target: target });
+    }
+
+    /* 'image', 'effect', 'video', 'mesh', 'asset', or undefined: a layer's opacity fades images only, an effect has its own uniform. */
+    kindOf(ref) { const l = this.layers.get(ref); return l ? l.kind : undefined; }
 
     frameBytes(ref) {
         const l = this.layers.get(ref);

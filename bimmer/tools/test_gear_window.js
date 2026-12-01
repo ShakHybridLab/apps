@@ -151,7 +151,7 @@ check('_follow : un morceau ne se met jamais à jour seul, chaque uniforme du fo
 check('_plan : une feuille d\'images ne recouvre jamais le trou, même quand le layout veut regrouper des éléments des deux côtés', () => {
     const T = (id, x, y, w, h) => ({ id, type: 'text', z: 3, x, y, w, h, sheet: 'bas' });
     const ws = [T('g', 150, 669, 150, 26), T('d', 1630, 669, 120, 26)];
-    const mk = (avoid) => ({ _avoid: avoid, _connOf: () => 0 });
+    const mk = (avoid, modern) => ({ _avoid: avoid, _connOf: () => 0, _modern: () => !!modern, _planWith: HudApp.prototype._planWith });
     const one = HudApp.prototype._plan.call(mk(null), ws, Infinity, Infinity);
     assert.strictEqual(one.length, 1, 'sans trou le layout regroupe les deux textes en une feuille');
     const win = gw.pick('1', 'sport');
@@ -181,7 +181,7 @@ check('_gearWindow : cluster seulement, réglage présent, pas « off » ; avec 
 check('_balance : le trou coupe des feuilles en deux ; une connexion qui dépasse 8 calques passe sa plus petite feuille à la connexion la moins utilisée, jamais un effet, et sans boucler quand tout est plein', () => {
     const logs = [];
     const mk = (conns) => conns.map((c, i) => ({ kind: i % 5 === 4 ? 'layer' : 'sheet', conn: c, w: 10 + i, h: 10, members: [{ id: 'm' + i }] }));
-    const fake = (plan) => ({ log: { info: (t) => logs.push(t) }, _connCounts: HudApp.prototype._connCounts });
+    const fake = (plan) => ({ log: { info: (t) => logs.push(t) }, _connCounts: HudApp.prototype._connCounts, _budget: () => 8 });
     const plan = mk([0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]);          // 9 sur la connexion 1 (l'effet d'indice 4 est dessus)
     const f = fake(plan);
     HudApp.prototype._balance.call(f, plan);

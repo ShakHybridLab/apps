@@ -159,8 +159,11 @@ function status(s) {
     STATUS.forEach((r) => { head = head.replace(r[0], r[1]); });
     if (cut < 0) return head;
     // (the map's own state, then the rate the theme holds its video to: "(15/s)")
-    const tail = s.slice(cut + 7), m = / \((\d+)\/s\)$/.exec(tail);
-    return head + ' ; Carte : ' + tr(m ? tail.slice(0, m.index) : tail) + (m ? ' (' + m[1] + ' i/s)' : '');
+    let tail = s.slice(cut + 7), host = '';
+    const hm = / \[(hosted|host waiting)\]$/.exec(tail);
+    if (hm) { host = hm[1] === 'hosted' ? ' [placée par cluster-render]' : ' [cluster-render : en attente]'; tail = tail.slice(0, hm.index); }
+    const m = / \((\d+)\/s\)$/.exec(tail);
+    return head + ' ; Carte : ' + tr(m ? tail.slice(0, m.index) : tail) + (m ? ' (' + m[1] + ' i/s)' : '') + host;
 }
 
 const PATTERNS = [

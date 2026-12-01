@@ -2807,14 +2807,28 @@ function accented(type, hue) {
 // - the views compute in high precision where the chip has it, as the backdrops that do show (mblade, navi): in medium precision a length across
 //   the panel (hundreds of px, squared) is past what the format must hold.
 const HIGHP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif';
-function hardened(src, highp) {
+function hardened(src, highp, plain) {
     let out = src.replace(/[^\x00-\x7f]/g, '?');
     if (highp && out.indexOf('GL_FRAGMENT_PRECISION_HIGH') < 0) out = out.replace('precision mediump float;', HIGHP);
-    return out;
+    return plain ? out : fadeable(out);
+}
+// cluster-render fades image layers only: a layer's "opacity" does nothing to an effect ("opacity: 0-1, for video and image layers", its
+// PROTOCOL.md; compositor.cpp: "an effect or mesh is always visible"). So on the car the cards, bars and stacks of a view jumped in and out at
+// a stroke while their texts faded round them (the bench faded both; owner, 1 Dec 2026: "les phases de transition, ça bug un peu, c'est pas
+// fluide"). Every shader here gets a factor of its own: its main becomes main_, and the new main multiplies what it drew by u_fade (hud.js sets
+// it to 1 when the layer is made and moves it with the texts' opacity).
+function fadeable(src) {
+    if (/\bu_fade\b/.test(src) || !/void\s+main\s*\(\s*(void)?\s*\)/.test(src)) return src;
+    return src.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void main_()') + '\nuniform float u_fade;\nvoid main() { main_(); gl_FragColor.a *= u_fade; }\n';
 }
 // cluster-render keeps six uniform names for its own matrices (PROTOCOL.md: u_mvp, u_mv, u_m, u_v, u_p, u_normal) and hands them to RAMSES as
 // matrices wherever a shader mentions them. The views' drawings named their bars' levels "u_v" (a vec4): on the car RAMSES then refused the
 // whole effect ("effect did not compile", owner's photo of 21 Nov 2026) while the bench drew it. Renamed u_lvl; tools/test_shader_names.js keeps watch.
 const VIEW_SHADERS = { mpanel: true, mblades: true, sring: true, nline: true, vcard: true, mstyle: true };   // (high precision where the GPU has it)
 module.exports = { mblades: MBLADES, nline: NLINE, sring: SRING, vcard: VCARD, slantbar: SLANTBAR, mstyle: MSTYLE, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, shiftlight: SHIFTLIGHT, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, mblade: MBLADE, mpanel: MPANEL, navi: NAVI, evo: EVO, circuit: CIRCUIT, cstack: CSTACK, evobars: EVOBARS, evbars: EVBARS, shiftpills: SHIFTPILLS, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, accented, ACCENT_LITERALS };
-Object.keys(module.exports).forEach((k) => { if (typeof module.exports[k] === 'string') module.exports[k] = hardened(module.exports[k], VIEW_SHADERS[k] === true); });
+// (M Blade's backdrop is left as it is: 8735 tokens, and the factor would take it past the 8748 known to hold on the owner's cluster,
+// tools/shader_budget.js. A whole-panel backdrop never fades during a change anyway; at the theme's first showing M Blade's comes at once.)
+const NO_FADE = { mblade: true };
+Object.keys(module.exports).forEach((k) => { if (typeof module.exports[k] === 'string') module.exports[k] = hardened(module.exports[k], VIEW_SHADERS[k] === true, NO_FADE[k] === true); });
+/** Whether the shader of `type` has the fade factor u_fade (hud.js sets it only where it is). */
+module.exports.fades = (type) => typeof module.exports[type] === 'string' && /\bu_fade\b/.test(module.exports[type]);

@@ -49,7 +49,9 @@ const STALL_MS = Math.max(0, Number(process.env.BENCH_STALL_MS) || 0);
 // The service's other two limits, always on (CompositorLimits): 32 layers across every connection, and 16 MiB of
 // pixel memory for every image together, each image counted twice (Compositor::add_image), refused with the
 // service's own words "the service's pixel memory is full". BENCH_PIXEL_MIB overrides the 16 (0 = unlimited).
-const TOTAL_LAYERS = 32;
+// (the service's limits since its 0.4.2: 96 layers in all, 64 a client; BENCH_OLD=1: the 32 of before, and a hello without the newer features)
+const OLD_SERVICE = process.env.BENCH_OLD === '1';
+const TOTAL_LAYERS = OLD_SERVICE ? 32 : 96;
 const PIXEL_BYTES = (process.env.BENCH_PIXEL_MIB === undefined ? 16 : Math.max(0, Number(process.env.BENCH_PIXEL_MIB) || 0)) * 1024 * 1024;
 // the service's accounting: an image or asset costs its bytes twice (compositor.cpp: the pixels and a rectangle scratch)
 function pixelBytes() { let n = 0; layers.forEach((l) => { if (l.image) n += l.iw * l.ih * (l.bpp || 4) * 2; }); return n; }
@@ -104,7 +106,9 @@ function overCap() { return Array.from(layers.values()).filter((l) => l.state ==
 function sceneMeta() {
     return Array.from(layers.values()).map((l) => ({
         key: l.key, conn: l.conn, ref: l.ref, app: l.app, kind: l.kind, target: l.target,
-        class: l.class, z: l.z, x: l.x, y: l.y, w: l.w, h: l.h, visible: l.visible, opacity: l.opacity,
+        // (as the real service: "opacity" fades video and image layers only, an effect is always drawn whole; the bench faded effects too until
+        // 1 Dec 2026 and so hid that the views' cards jumped in and out on the car)
+        class: l.class, z: l.z, x: l.x, y: l.y, w: l.w, h: l.h, visible: l.visible, opacity: l.kind === 'effect' || l.kind === 'mesh' ? 1 : l.opacity,
         sx: l.sx, sy: l.sy, px: l.px, py: l.py, rotate: l.rotate,
         exclusive: l.exclusive, iw: l.iw, ih: l.ih, fs: l.fs, time: l.time, uniforms: l.uniforms, binds: l.binds, format: l.format,
         state: l.state, reason: l.reason, warnings: l.kind === 'asset' ? [] : layerWarnings(l),
@@ -204,7 +208,7 @@ const renderServer = net.createServer((sock) => {
             st.app = m.app || '?';
             if (m.proto !== 1) bad('hello proto ' + m.proto + ', service speaks 1');
             log('info', 'renderer: hello from ' + st.app + ' (proto ' + m.proto + ')');
-            writeEv(sock, { ev: 'hello', backend: 'bench', targets: Object.keys(TARGETS).join(',') });
+            writeEv(sock, Object.assign({ ev: 'hello', backend: 'bench', targets: Object.keys(TARGETS).join(',') }, OLD_SERVICE ? {} : { others_fps: 1, host_layers: 1, host_hide: 1 }));
             return;
         }
         if (!st.hello) return bad(m.op + ' before hello');
@@ -333,6 +337,11 @@ const renderServer = net.createServer((sock) => {
                 const conns = new Set(Array.from(layers.values()).map((l) => l.conn)).size;
                 const assets = layers.size - layerCount();
                 writeEv(sock, { ev: 'status', text: 'bench: ' + layerCount() + ' layers' + (assets ? ' and ' + assets + ' asset' + (assets > 1 ? 's' : '') : '') + ' on ' + conns + ' connection(s), layer cap ' + (layerCap || 'off') + ', ' + overCap() + ' over it, pixel memory ' + mib(pixelBytes()) + ' of ' + (PIXEL_BYTES ? mib(PIXEL_BYTES) : 'unlimited') });
+                return;
+            case 'host':          // (a theme's layers host the map: the bench has no map to move, the host is live at once)
+                writeEv(sock, { ev: 'hosting', target: m.target, into: m.into, state: 'live', reason: '' });
+                return;
+            case 'unhost':
                 return;
             default:
                 bad('op "' + m.op + '" not handled by the bench');

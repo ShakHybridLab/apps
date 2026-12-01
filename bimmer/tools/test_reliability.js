@@ -67,7 +67,7 @@ check('toutes les applis Shak installent survive.js en premier et l\'embarquent 
 
 function fakeHud() {
     const h = Object.create(HudApp.prototype);
-    h.log = logOf(); h.glides = new Map(); h.alpha = new Map(); h.fades = new Map();
+    h.log = logOf(); h.glides = new Map(); h.alpha = new Map(); h.fades = new Map(); h.fadeless = new Set();
     return h;
 }
 check('_guard : l\'erreur est comptée, écrite entière les premières fois puis au plus une ligne toutes les 10 s par endroit', () => {
@@ -170,7 +170,7 @@ check('puissance partagée (eDrive Live) : un trou dans le partage ne refait pas
 function keepHud(oldSigs) {
     const h = fakeHud();
     h.accentHue = 'blue'; h._connOf = (w) => w.conn || 0;
-    h.dropped = []; h.alpha = new Map(); h.fades = new Map(); h.glides = new Map();
+    h.dropped = []; h.alpha = new Map(); h.fades = new Map(); h.glides = new Map(); h.fadeless = new Set();
     const c = { drop: (ref) => h.dropped.push(ref) };
     h.oldLayers = new Map();
     (oldSigs || []).forEach((sig, i) => h.oldLayers.set('0:' + (i + 1), { c, ref: i + 1, sig }));

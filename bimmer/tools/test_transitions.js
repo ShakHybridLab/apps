@@ -14,7 +14,7 @@ let bad = 0;
 const check = (name, fn) => { try { fn(); } catch (e) { bad++; console.log('FAIL ' + name + ': ' + (e && e.stack || e)); } };
 const mk = () => {
     const h = Object.create(H.prototype);
-    h.alpha = new Map(); h.fades = new Map(); h.glides = new Map(); h.geoAnim = null; h.size = [1920, 720];
+    h.alpha = new Map(); h.fades = new Map(); h.glides = new Map(); h.fadeless = new Set(); h.geoAnim = null; h.size = [1920, 720];
     h._scale = () => 1; h._offset = () => ({ x: 0, y: 0 }); h._stripSy = () => 1;
     h.log = { info() {}, warn() {} };
     return h;
