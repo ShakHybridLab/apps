@@ -4072,7 +4072,9 @@ class HudApp {
     _mapStalled() {
         if (!(this.waze && this.waze.up === true && this._wazeMapOn())) return false;
         const st = this.waze.st;
-        if (st && st.state === 'showing') return false;
+        if (st && Waze.ready(st)) return false;
+        // a hosted map that was held (its window closed) says "starting" for a moment once the window opens: not a stall
+        if (st && st.state === 'starting' && this.mapHosted && Date.now() - (this.waze.stateAt || 0) < MAP_SHUT_MS) return false;
         // the tool says so (frozen, idle, error...): at once. The file unreadable for a moment (read while it was being rewritten, about once a
         // second): only once no "showing" has come for MAP_SHUT_MS, else each such read closed the window for a second (0.23.0)
         if (st) return true;

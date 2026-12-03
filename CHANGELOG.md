@@ -1,5 +1,13 @@
 # Modifications par rapport aux projets d'origine
 
+## 3 décembre 2026
+
+### ShakTheme 0.24.8, ShakHUD 0.6.67 : la carte du téléphone ne s'affichait plus (0.24.6)
+- **Photo du propriétaire (08:37)** : « la carte s'affiche plus ». Maps on Cluster disait « idle … hidden by the app it is shown », la page « En attente de la carte », fenêtre « Fermée (personne ne la demande) ».
+- **Cause** : un blocage mutuel introduit par la carte hébergée (0.24.6). Fenêtre fermée, le thème demande à cluster-render de cacher la carte ; Maps on Cluster dit alors « idle, hidden by the app it is shown in » (`map_feed.cpp`) ; le thème n'ouvrait sa fenêtre que sur « showing », donc jamais. Le banc ne le voyait pas : sa fausse carte disait toujours « showing ».
+- **Correction** (`shared/waze.js`, `Waze.held` / `Waze.ready`) : cet état compte comme « carte disponible » ; le thème ouvre sa fenêtre et la carte s'y affiche. Le bref « starting » qui suit l'ouverture n'est plus pris pour un flux bloqué. Page : « Carte prête, affichée dès que le thème ouvre sa fenêtre ».
+- **Banc** : la fausse carte répond maintenant comme la vraie (cachée par son hôte = idle), et le balayage signale une carte offerte dont la fenêtre ne s'ouvre pas. La 0.24.6 y échoue (45 cas sur 180 pour M), la 0.24.8 passe (la 0.24.7 est la mise à jour automatique des données du 2 déc.). Test `tools/test_map_held.js`.
+
 ## 1er décembre 2026
 
 ### ShakTheme 0.24.6, ShakHUD 0.6.66 : transitions refaites d'après la source de cluster-render (touche BC, fondus, envois)

@@ -113,6 +113,7 @@ const EXACT = {
     "The phone's map is turned off": "La carte du téléphone est éteinte",
     "Off. The phone's map shows in BMW's own map view": "Éteint. La carte du téléphone s'affiche dans la vue carte de BMW",
     'Map showing in the theme': 'Carte affichée dans le thème',
+    'Map ready, shown when the theme opens its window': 'Carte prête, affichée dès que le thème ouvre sa fenêtre',
     'Map frozen, waiting for the phone': 'Carte figée, en attente du téléphone',
     'Maps on Cluster reports an error': 'Maps on Cluster signale une erreur',
     'Waiting for the map': 'En attente de la carte',

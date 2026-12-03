@@ -96,6 +96,16 @@ class Waze {
         this._update(this.st);
     }
 
+    /**
+     * The map is there but drawn nowhere because the theme that hosts it keeps its window closed (cluster-render's "Hosting from layers":
+     * Maps on Cluster then says idle, "hidden by the app it is shown in", and sends nothing). It shows as soon as the window opens, so it
+     * counts as up: read as "not showing", the theme never opened the window and the map never came (0.24.6, seen on the car on 3 Dec).
+     */
+    static held(s) { return !!s && s.state === 'idle' && typeof s.reason === 'string' && s.reason.indexOf('hidden by the app') === 0; }
+
+    /** The status says the map is showing, or would the moment its host shows it (held). */
+    static ready(s) { return !!s && (s.state === 'showing' || Waze.held(s)); }
+
     /** For the page: { text, up, ok } (ok: false when something is wrong). */
     info() {
         const s = this.st;
@@ -104,6 +114,7 @@ class Waze {
         if (s.state === 'off') return { text: 'The phone\'s map is turned off', up: false, ok: false };
         if (!this.wanted) return { text: 'Off. The phone\'s map shows in BMW\'s own map view', up: false, ok: true };
         if (s.state === 'showing') return { text: 'Map showing in the theme', up: true, ok: true };
+        if (Waze.held(s)) return { text: 'Map ready, shown when the theme opens its window', up: true, ok: true };
         if (s.state === 'frozen') return { text: 'Map frozen, waiting for the phone', up: false, ok: false };
         if (s.state === 'error') return { text: 'Maps on Cluster reports an error', up: false, ok: false };
         return { text: 'Waiting for the map', up: false, ok: true };
@@ -124,7 +135,7 @@ class Waze {
             fs.readFile(this.statusPath, 'utf8', (e, txt) => {
                 this.polling = false;
                 let s = null;
-                try { if (!e) { const j = JSON.parse(txt); s = { state: String(j.state || ''), target: j.target == null ? null : String(j.target), raw: rawOf(j), detail: (typeof j.page === 'string' ? j.page : '').slice(0, 300), keys: Object.keys(j).join(',') }; } } catch (x) { s = null; }
+                try { if (!e) { const j = JSON.parse(txt); s = { state: String(j.state || ''), reason: typeof j.reason === 'string' ? j.reason : '', target: j.target == null ? null : String(j.target), raw: rawOf(j), detail: (typeof j.page === 'string' ? j.page : '').slice(0, 300), keys: Object.keys(j).join(',') }; } } catch (x) { s = null; }
                 this._safeUpdate(s);
             });
         });
@@ -136,7 +147,7 @@ class Waze {
         this.st = s;
         const keys = s ? s.keys : '';
         if (keys !== this.lastKeys) { this.lastKeys = keys; if (s && this.log) this.log.info('Waze on cluster status file: ' + s.raw); }
-        const showing = !!(this.wanted && s && s.state === 'showing');
+        const showing = !!(this.wanted && Waze.ready(s));
         if (showing) this.showAt = this.now();
         // gone for good at once: not wanted any more, or the tool says the map is off / unsupported
         const gone = !this.wanted || (s && (s.state === 'off' || s.state === 'unsupported'));
